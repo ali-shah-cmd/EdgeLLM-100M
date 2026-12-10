@@ -1,0 +1,9 @@
+# Colab TPU runtime (v6e-1). Installed by the notebook:  pip install -r colab/requirements-colab.txt
+# torch_xla 2.9.0 (Nov 2025) is the last PyTorch/XLA release; it needs torch 2.9.0 exactly.
+# The CPU build of torch avoids downloading ~3 GB of CUDA libraries (the TPU does not use them).
+--extra-index-url https://download.pytorch.org/whl/cpu
+torch==2.9.0
+torch_xla[tpu]==2.9.0
+numpy>=1.26
+# only for the plots in the notebook (usually preinstalled on Colab)
+matplotlib

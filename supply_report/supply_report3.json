@@ -1,0 +1,1141 @@
+{
+ "readers": {
+  "dclm": {
+   "key": "docs=2000;seed=0;buf=1000;code_min=None;proxy=False;lid=True;rules=((300, 2048, 4096), False, 4.2, 4, {'s1': (4096, None), 's2': (None, 32768), 's3': (None, 32768)})",
+   "feeds": "dclm",
+   "config_used": null,
+   "rows": 2000,
+   "reasons": {
+    "lang_score": 346,
+    "too_short": 274
+   },
+   "error": null,
+   "total_docs": 3000000000,
+   "chars_per_token": null,
+   "mean_rows_per_group": null,
+   "lid_skipped": false
+  },
+  "fineweb_edu": {
+   "key": "docs=2000;seed=0;buf=1000;code_min=None;proxy=False;lid=True;rules=((300, 2048, 4096), False, 4.2, 4, {'s1': (4096, None), 's2': (None, 32768), 's3': (None, 32768)})",
+   "feeds": "fineweb_edu",
+   "config_used": "sample-100BT",
+   "rows": 2000,
+   "reasons": {
+    "lang_score": 271,
+    "too_short": 250
+   },
+   "error": null,
+   "total_docs": 97270686,
+   "chars_per_token": null,
+   "mean_rows_per_group": null,
+   "lid_skipped": false
+  },
+  "finepdfs_edu": {
+   "key": "docs=2000;seed=0;buf=1000;code_min=None;proxy=False;lid=True;rules=((300, 2048, 4096), True, 4.2, 4, {'s1': (4096, None), 's2': (None, 32768), 's3': (None, 32768)})",
+   "feeds": "finepdfs_edu",
+   "config_used": "eng_Latn",
+   "rows": 2000,
+   "reasons": {
+    "lang_score": 143,
+    "lang_label": 53,
+    "lang_pages": 84,
+    "too_short": 149
+   },
+   "error": null,
+   "total_docs": 23023372,
+   "chars_per_token": null,
+   "mean_rows_per_group": null,
+   "lid_skipped": false
+  },
+  "cosmopedia": {
+   "key": "docs=2000;seed=0;buf=1000;code_min=None;proxy=False;lid=True;rules=((200, 200, 200), False, 4.2, 4, {'s1': (4096, None), 's2': (None, 32768), 's3': (None, 32768)})",
+   "feeds": "cosmopedia",
+   "config_used": "cosmopedia-v2",
+   "rows": 2000,
+   "reasons": {
+    "too_short": 15
+   },
+   "error": null,
+   "total_docs": 39134000,
+   "chars_per_token": null,
+   "mean_rows_per_group": null,
+   "lid_skipped": false
+  },
+  "gutenberg": {
+   "key": "docs=2000;seed=0;buf=1000;code_min=None;proxy=False;lid=True;rules=((300, 2048, 4096), True, 4.2, 4, {'s1': (4096, None), 's2': (None, 32768), 's3': (None, 32768)})",
+   "feeds": "gutenberg",
+   "config_used": null,
+   "rows": 2000,
+   "reasons": {
+    "lang_fasttext": 1176
+   },
+   "error": null,
+   "total_docs": 73500,
+   "chars_per_token": null,
+   "mean_rows_per_group": null,
+   "lid_skipped": false
+  },
+  "pd_books_filtered": {
+   "key": "docs=2000;seed=0;buf=1000;code_min=None;proxy=False;lid=True;rules=((300, 2048, 4096), True, 4.2, 4, {'s1': (4096, None), 's2': (None, 32768), 's3': (None, 32768)})",
+   "feeds": "pd_books",
+   "config_used": null,
+   "rows": 2000,
+   "reasons": {
+    "lang_fasttext": 358,
+    "too_short": 9,
+    "no_text": 4
+   },
+   "error": null,
+   "total_docs": 137127,
+   "chars_per_token": null,
+   "mean_rows_per_group": null,
+   "lid_skipped": false
+  },
+  "loc": {
+   "key": "docs=2000;seed=0;buf=1000;code_min=None;proxy=False;lid=True;rules=((300, 2048, 4096), True, 4.2, 4, {'s1': (4096, None), 's2': (None, 32768), 's3': (None, 32768)})",
+   "feeds": "pd_books",
+   "config_used": null,
+   "rows": 2000,
+   "reasons": {
+    "lang_fasttext": 1433
+   },
+   "error": null,
+   "total_docs": 135000,
+   "chars_per_token": null,
+   "mean_rows_per_group": null,
+   "lid_skipped": false
+  },
+  "doab": {
+   "key": "docs=2000;seed=0;buf=1000;code_min=None;proxy=False;lid=True;rules=((300, 2048, 4096), True, 4.2, 4, {'s1': (4096, None), 's2': (None, 32768), 's3': (None, 32768)})",
+   "feeds": "open_books",
+   "config_used": null,
+   "rows": 2000,
+   "reasons": {
+    "lang_fasttext": 1680
+   },
+   "error": null,
+   "total_docs": 20700,
+   "chars_per_token": null,
+   "mean_rows_per_group": 22.8555,
+   "lid_skipped": false
+  },
+  "pressbooks": {
+   "key": "docs=2000;seed=0;buf=1000;code_min=None;proxy=False;lid=True;rules=((300, 2048, 4096), True, 4.2, 4, {'s1': (4096, None), 's2': (None, 32768), 's3': (None, 32768)})",
+   "feeds": "open_books",
+   "config_used": null,
+   "rows": 1997,
+   "reasons": {
+    "lang_fasttext": 814,
+    "too_short": 1
+   },
+   "error": null,
+   "total_docs": 1997,
+   "chars_per_token": null,
+   "mean_rows_per_group": 53.52078117175763,
+   "lid_skipped": false
+  },
+  "libretexts": {
+   "key": "docs=2000;seed=0;buf=1000;code_min=None;proxy=False;lid=True;rules=((300, 2048, 4096), True, 4.2, 4, {'s1': (4096, None), 's2': (None, 32768), 's3': (None, 32768)})",
+   "feeds": "open_books",
+   "config_used": null,
+   "rows": 840,
+   "reasons": {
+    "lang_fasttext": 448,
+    "too_short": 2
+   },
+   "error": null,
+   "total_docs": 840,
+   "chars_per_token": null,
+   "mean_rows_per_group": 74.1297619047619,
+   "lid_skipped": false
+  },
+  "papers": {
+   "key": "docs=2000;seed=0;buf=1000;code_min=None;proxy=False;lid=True;rules=((300, 2048, 4096), True, 4.2, 4, {'s1': (4096, None), 's2': (None, 32768), 's3': (None, 32768)})",
+   "feeds": "papers",
+   "config_used": null,
+   "rows": 2000,
+   "reasons": {
+    "lang_fasttext": 363
+   },
+   "error": null,
+   "total_docs": 6280000,
+   "chars_per_token": null,
+   "mean_rows_per_group": null,
+   "lid_skipped": false
+  },
+  "wikipedia": {
+   "key": "docs=2000;seed=0;buf=1000;code_min=None;proxy=False;lid=True;rules=((200, 200, 200), True, 4.2, 4, {'s1': (4096, None), 's2': (None, 32768), 's3': (None, 32768)})",
+   "feeds": "wikipedia",
+   "config_used": "20231101.en",
+   "rows": 2000,
+   "reasons": {
+    "too_short": 769
+   },
+   "error": null,
+   "total_docs": 6407814,
+   "chars_per_token": null,
+   "mean_rows_per_group": null,
+   "lid_skipped": false
+  },
+  "finemath": {
+   "key": "docs=2000;seed=0;buf=1000;code_min=None;proxy=False;lid=True;rules=((200, 200, 200), False, 4.2, 4, {'s1': (4096, None), 's2': (None, 32768), 's3': (None, 32768)})",
+   "feeds": "math",
+   "config_used": "finemath-3plus",
+   "rows": 2000,
+   "reasons": {
+    "too_short": 129
+   },
+   "error": null,
+   "total_docs": 21405610,
+   "chars_per_token": 3.5333940852331622,
+   "mean_rows_per_group": null,
+   "lid_skipped": false
+  },
+  "finemath_4plus": {
+   "key": "docs=2000;seed=0;buf=1000;code_min=None;proxy=False;lid=True;rules=((200, 200, 200), False, 4.2, 4, {'s1': (4096, None), 's2': (None, 32768), 's3': (None, 32768)})",
+   "feeds": "math",
+   "config_used": "finemath-4plus",
+   "rows": 2000,
+   "reasons": {
+    "too_short": 99
+   },
+   "error": null,
+   "total_docs": 6699493,
+   "chars_per_token": 3.3773312638917674,
+   "mean_rows_per_group": null,
+   "lid_skipped": false
+  },
+  "python_edu_mirror": {
+   "key": "docs=2000;seed=0;buf=1000;code_min=3;proxy=False;lid=False;rules=((200, 200, 200), False, 4.2, 4, {'s1': (4096, None), 's2': (None, 65536), 's3': (None, 65536)})",
+   "feeds": "code",
+   "config_used": null,
+   "rows": 2000,
+   "reasons": {
+    "quality": 1181,
+    "too_short": 105
+   },
+   "error": null,
+   "total_docs": 12866649,
+   "chars_per_token": 2.278362635947366,
+   "mean_rows_per_group": null,
+   "lid_skipped": false
+  }
+ },
+ "supply": {
+  "dclm": {
+   "need": {
+    "s1": 28132035788.8,
+    "s2": 3758096384.0,
+    "s3": 2555505541.12
+   },
+   "assigned": {
+    "s1": 28132035788.8,
+    "s2": 3758096384.0,
+    "s3": 2555505541.12
+   },
+   "shortfall": {
+    "s1": 0.0,
+    "s2": 0.0,
+    "s3": 0.0
+   },
+   "pools": [
+    {
+     "reader": "dclm",
+     "stages": [
+      "s1"
+     ],
+     "docs": 1623000000.0,
+     "usable": {
+      "s1": 1461961500000.0,
+      "s2": 0.0,
+      "s3": 0.0
+     },
+     "fractions": {
+      "s1": 0.019242665274564343,
+      "s2": 0.0,
+      "s3": 0.0
+     },
+     "unused": 0.9807573347254357
+    },
+    {
+     "reader": "dclm",
+     "stages": [
+      "s2",
+      "s1"
+     ],
+     "docs": 246000000.0,
+     "usable": {
+      "s1": 704683500000.0,
+      "s2": 704683500000.0,
+      "s3": 0.0
+     },
+     "fractions": {
+      "s1": 0.0,
+      "s2": 0.00533302735767192,
+      "s3": 0.0
+     },
+     "unused": 0.9946669726423281
+    },
+    {
+     "reader": "dclm",
+     "stages": [
+      "s3",
+      "s2"
+     ],
+     "docs": 199500000.0,
+     "usable": {
+      "s1": 0.0,
+      "s2": 1990627500000.0,
+      "s3": 1990627500000.0
+     },
+     "fractions": {
+      "s1": 0.0,
+      "s2": 0.0,
+      "s3": 0.0012837688322501321
+     },
+     "unused": 0.9987162311677499
+    },
+    {
+     "reader": "dclm",
+     "stages": [
+      "s3",
+      "s2",
+      "s1"
+     ],
+     "docs": 1500000.0,
+     "usable": {
+      "s1": 6144000000.0,
+      "s2": 6144000000.0,
+      "s3": 6144000000.0
+     },
+     "fractions": {
+      "s1": 0.0,
+      "s2": 0.0,
+      "s3": 0.0
+     },
+     "unused": 1.0
+    }
+   ]
+  },
+  "fineweb_edu": {
+   "need": {
+    "s1": 19692425052.16,
+    "s2": 2555505541.12,
+    "s3": 1803886264.32
+   },
+   "assigned": {
+    "s1": 19692425052.16,
+    "s2": 2555505541.12,
+    "s3": 1803886264.32
+   },
+   "shortfall": {
+    "s1": 0.0,
+    "s2": 0.0,
+    "s3": 0.0
+   },
+   "pools": [
+    {
+     "reader": "fineweb_edu",
+     "stages": [
+      "s1"
+     ],
+     "docs": 62058697.668000855,
+     "usable": {
+      "s1": 52899495332.86801,
+      "s2": 0.0,
+      "s3": 0.0
+     },
+     "fractions": {
+      "s1": 0.37226111380167587,
+      "s2": 0.0,
+      "s3": 0.0
+     },
+     "unused": 0.6277388861983242
+    },
+    {
+     "reader": "fineweb_edu",
+     "stages": [
+      "s2",
+      "s1"
+     ],
+     "docs": 6565771.305000014,
+     "usable": {
+      "s1": 18027905766.525,
+      "s2": 18027905766.525,
+      "s3": 0.0
+     },
+     "fractions": {
+      "s1": 0.0,
+      "s2": 0.14175276785976848,
+      "s3": 0.0
+     },
+     "unused": 0.8582472321402315
+    },
+    {
+     "reader": "fineweb_edu",
+     "stages": [
+      "s3",
+      "s2"
+     ],
+     "docs": 3307203.3239999996,
+     "usable": {
+      "s1": 0.0,
+      "s2": 27904090328.162987,
+      "s3": 27904090328.162987
+     },
+     "fractions": {
+      "s1": 0.0,
+      "s2": 0.0,
+      "s3": 0.06464594412882103
+     },
+     "unused": 0.9353540558711789
+    }
+   ]
+  },
+  "cosmopedia": {
+   "need": {
+    "s1": 5626407157.76,
+    "s2": 751619276.8,
+    "s3": 1052266987.52
+   },
+   "assigned": {
+    "s1": 5626407157.76,
+    "s2": 751619276.8,
+    "s3": 1052266987.52
+   },
+   "shortfall": {
+    "s1": 0.0,
+    "s2": 0.0,
+    "s3": 0.0
+   },
+   "pools": [
+    {
+     "reader": "cosmopedia",
+     "stages": [
+      "s3",
+      "s2",
+      "s1"
+     ],
+     "docs": 38840495.0,
+     "usable": {
+      "s1": 34798735480.0,
+      "s2": 34798735480.0,
+      "s3": 34798735480.0
+     },
+     "fractions": {
+      "s1": 0.16168424168727868,
+      "s2": 0.021599039920056313,
+      "s3": 0.03023865588807884
+     },
+     "unused": 0.7864780625045862
+    }
+   ]
+  },
+  "finepdfs_edu": {
+   "need": {
+    "s1": 5204426620.928,
+    "s2": 4209067950.08,
+    "s3": 4960687226.88
+   },
+   "assigned": {
+    "s1": 5204426620.928,
+    "s2": 4209067950.08,
+    "s3": 4960687226.88
+   },
+   "shortfall": {
+    "s1": 0.0,
+    "s2": 0.0,
+    "s3": 0.0
+   },
+   "pools": [
+    {
+     "reader": "finepdfs_edu",
+     "stages": [
+      "s1"
+     ],
+     "docs": 11028195.188000105,
+     "usable": {
+      "s1": 10555709547.815996,
+      "s2": 0.0,
+      "s3": 0.0
+     },
+     "fractions": {
+      "s1": 0.4930437501479765,
+      "s2": 0.0,
+      "s3": 0.0
+     },
+     "unused": 0.5069562498520235
+    },
+    {
+     "reader": "finepdfs_edu",
+     "stages": [
+      "s2",
+      "s1"
+     ],
+     "docs": 3004550.046000015,
+     "usable": {
+      "s1": 8851634669.236,
+      "s2": 8851634669.236,
+      "s3": 0.0
+     },
+     "fractions": {
+      "s1": 0.0,
+      "s2": 0.47551306706191615,
+      "s3": 0.0
+     },
+     "unused": 0.5244869329380839
+    },
+    {
+     "reader": "finepdfs_edu",
+     "stages": [
+      "s3",
+      "s2",
+      "s1"
+     ],
+     "docs": 4052113.472000035,
+     "usable": {
+      "s1": 42695761275.51601,
+      "s2": 42677031762.394005,
+      "s3": 42677031762.394005
+     },
+     "fractions": {
+      "s1": 0.0,
+      "s2": 0.0,
+      "s3": 0.1162378689900182
+     },
+     "unused": 0.8837621310099818
+    }
+   ]
+  },
+  "pd_books": {
+   "need": {
+    "s1": 2109902684.16,
+    "s2": 1503238553.6,
+    "s3": 2104533975.04
+   },
+   "assigned": {
+    "s1": 2109902684.16,
+    "s2": 1503238553.6,
+    "s3": 2104533975.04
+   },
+   "shortfall": {
+    "s1": 0.0,
+    "s2": 0.0,
+    "s3": 0.0
+   },
+   "pools": [
+    {
+     "reader": "pd_books_filtered",
+     "stages": [
+      "s1"
+     ],
+     "docs": 3633.8655000000044,
+     "usable": {
+      "s1": 4726561.9995,
+      "s2": 0.0,
+      "s3": 0.0
+     },
+     "fractions": {
+      "s1": 1.0,
+      "s2": 0.0,
+      "s3": 0.0
+     },
+     "unused": 0.0
+    },
+    {
+     "reader": "pd_books_filtered",
+     "stages": [
+      "s2",
+      "s1"
+     ],
+     "docs": 4730.881500000008,
+     "usable": {
+      "s1": 13732583.415000001,
+      "s2": 13732583.415000001,
+      "s3": 0.0
+     },
+     "fractions": {
+      "s1": 0.0,
+      "s2": 1.0,
+      "s3": 0.0
+     },
+     "unused": 0.0
+    },
+    {
+     "reader": "pd_books_filtered",
+     "stages": [
+      "s3",
+      "s2",
+      "s1"
+     ],
+     "docs": 103325.19450000057,
+     "usable": {
+      "s1": 9430393758.916477,
+      "s2": 4687297328.573952,
+      "s3": 4687297328.573952
+     },
+     "fractions": {
+      "s1": 0.22315580621124503,
+      "s2": 0.31655578442608073,
+      "s3": 0.4489866606521154
+     },
+     "unused": 0.01130174871055889
+    },
+    {
+     "reader": "loc",
+     "stages": [
+      "s1"
+     ],
+     "docs": 607.5,
+     "usable": {
+      "s1": 729000.0,
+      "s2": 0.0,
+      "s3": 0.0
+     },
+     "fractions": {
+      "s1": 1.0,
+      "s2": 0.0,
+      "s3": 0.0
+     },
+     "unused": 0.0
+    },
+    {
+     "reader": "loc",
+     "stages": [
+      "s2",
+      "s1"
+     ],
+     "docs": 1687.5,
+     "usable": {
+      "s1": 5714887.5,
+      "s2": 5714887.5,
+      "s3": 0.0
+     },
+     "fractions": {
+      "s1": 0.0,
+      "s2": 1.0,
+      "s3": 0.0
+     },
+     "unused": 0.0
+    },
+    {
+     "reader": "loc",
+     "stages": [
+      "s3",
+      "s2",
+      "s1"
+     ],
+     "docs": 35977.5,
+     "usable": {
+      "s1": 2175808702.5,
+      "s2": 1313606835.0,
+      "s3": 1313606835.0
+     },
+     "fractions": {
+      "s1": 0.0,
+      "s2": 0.0,
+      "s3": 0.0
+     },
+     "unused": 1.0
+    }
+   ]
+  },
+  "gutenberg": {
+   "need": {
+    "s1": 351650447.36,
+    "s2": 225485783.04,
+    "s3": 375809638.4
+   },
+   "assigned": {
+    "s1": 351650447.36,
+    "s2": 225485783.04,
+    "s3": 375809638.4
+   },
+   "shortfall": {
+    "s1": 0.0,
+    "s2": 0.0,
+    "s3": 0.0
+   },
+   "pools": [
+    {
+     "reader": "gutenberg",
+     "stages": [
+      "s1"
+     ],
+     "docs": 551.25,
+     "usable": {
+      "s1": 765171.75,
+      "s2": 0.0,
+      "s3": 0.0
+     },
+     "fractions": {
+      "s1": 1.0,
+      "s2": 0.0,
+      "s3": 0.0
+     },
+     "unused": 0.0
+    },
+    {
+     "reader": "gutenberg",
+     "stages": [
+      "s2",
+      "s1"
+     ],
+     "docs": 477.75,
+     "usable": {
+      "s1": 1382718.75,
+      "s2": 1382718.75,
+      "s3": 0.0
+     },
+     "fractions": {
+      "s1": 0.0,
+      "s2": 1.0,
+      "s3": 0.0
+     },
+     "unused": 0.0
+    },
+    {
+     "reader": "gutenberg",
+     "stages": [
+      "s3",
+      "s2",
+      "s1"
+     ],
+     "docs": 29253.0,
+     "usable": {
+      "s1": 2262503276.25,
+      "s2": 1366396421.25,
+      "s3": 1366396421.25
+     },
+     "fractions": {
+      "s1": 0.15508719005772093,
+      "s2": 0.16401028340295792,
+      "s3": 0.27503704822075253
+     },
+     "unused": 0.4058654783185686
+    }
+   ]
+  },
+  "open_books": {
+   "need": {
+    "s1": 70330089.472,
+    "s2": 75161927.68,
+    "s3": 75161927.68
+   },
+   "assigned": {
+    "s1": 70330089.472,
+    "s2": 75161927.68,
+    "s3": 75161927.68
+   },
+   "shortfall": {
+    "s1": 0.0,
+    "s2": 0.0,
+    "s3": 0.0
+   },
+   "pools": [
+    {
+     "reader": "doab",
+     "stages": [
+      "s1"
+     ],
+     "docs": 10.35,
+     "usable": {
+      "s1": 18981.899999999998,
+      "s2": 0.0,
+      "s3": 0.0
+     },
+     "fractions": {
+      "s1": 1.0,
+      "s2": 0.0,
+      "s3": 0.0
+     },
+     "unused": 0.0
+    },
+    {
+     "reader": "doab",
+     "stages": [
+      "s2",
+      "s1"
+     ],
+     "docs": 41.4,
+     "usable": {
+      "s1": 122657.84999999999,
+      "s2": 122657.84999999999,
+      "s3": 0.0
+     },
+     "fractions": {
+      "s1": 0.0,
+      "s2": 1.0,
+      "s3": 0.0
+     },
+     "unused": 0.0
+    },
+    {
+     "reader": "doab",
+     "stages": [
+      "s3",
+      "s2",
+      "s1"
+     ],
+     "docs": 3260.249999999982,
+     "usable": {
+      "s1": 562937162.4000001,
+      "s2": 199322018.09999898,
+      "s3": 199322018.09999898
+     },
+     "fractions": {
+      "s1": 0.12483839452415584,
+      "s2": 0.37498762325646146,
+      "s3": 0.3770879323642589
+     },
+     "unused": 0.12308604985512385
+    },
+    {
+     "reader": "pressbooks",
+     "stages": [
+      "s1"
+     ],
+     "docs": 12.0,
+     "usable": {
+      "s1": 17197.0,
+      "s2": 0.0,
+      "s3": 0.0
+     },
+     "fractions": {
+      "s1": 1.0,
+      "s2": 0.0,
+      "s3": 0.0
+     },
+     "unused": 0.0
+    },
+    {
+     "reader": "pressbooks",
+     "stages": [
+      "s2",
+      "s1"
+     ],
+     "docs": 87.0,
+     "usable": {
+      "s1": 259643.0,
+      "s2": 259643.0,
+      "s3": 0.0
+     },
+     "fractions": {
+      "s1": 0.0,
+      "s2": 1.0,
+      "s3": 0.0
+     },
+     "unused": 0.0
+    },
+    {
+     "reader": "pressbooks",
+     "stages": [
+      "s3",
+      "s2",
+      "s1"
+     ],
+     "docs": 1083.0,
+     "usable": {
+      "s1": 224083535.0,
+      "s2": 48781185.0,
+      "s3": 48781185.0
+     },
+     "fractions": {
+      "s1": 0.0,
+      "s2": 0.0,
+      "s3": 0.0
+     },
+     "unused": 1.0
+    },
+    {
+     "reader": "libretexts",
+     "stages": [
+      "s1"
+     ],
+     "docs": 17.0,
+     "usable": {
+      "s1": 17739.0,
+      "s2": 0.0,
+      "s3": 0.0
+     },
+     "fractions": {
+      "s1": 1.0,
+      "s2": 0.0,
+      "s3": 0.0
+     },
+     "unused": 0.0
+    },
+    {
+     "reader": "libretexts",
+     "stages": [
+      "s2",
+      "s1"
+     ],
+     "docs": 12.0,
+     "usable": {
+      "s1": 36337.0,
+      "s2": 36337.0,
+      "s3": 0.0
+     },
+     "fractions": {
+      "s1": 0.0,
+      "s2": 1.0,
+      "s3": 0.0
+     },
+     "unused": 0.0
+    },
+    {
+     "reader": "libretexts",
+     "stages": [
+      "s3",
+      "s2",
+      "s1"
+     ],
+     "docs": 361.0,
+     "usable": {
+      "s1": 49102324.0,
+      "s2": 17564828.0,
+      "s3": 17564828.0
+     },
+     "fractions": {
+      "s1": 0.0,
+      "s2": 0.0,
+      "s3": 0.0
+     },
+     "unused": 1.0
+    }
+   ]
+  },
+  "math": {
+   "need": {
+    "s1": 3516504473.6,
+    "s2": 601295421.44,
+    "s3": 751619276.8
+   },
+   "assigned": {
+    "s1": 3516504473.6,
+    "s2": 601295421.44,
+    "s3": 751619276.8
+   },
+   "shortfall": {
+    "s1": 0.0,
+    "s2": 0.0,
+    "s3": 0.0
+   },
+   "pools": [
+    {
+     "reader": "finemath",
+     "stages": [
+      "s3",
+      "s2"
+     ],
+     "docs": 1273633.7950000009,
+     "usable": {
+      "s1": 0.0,
+      "s2": 12164594106.9,
+      "s3": 12164594106.9
+     },
+     "fractions": {
+      "s1": 0.0,
+      "s2": 0.04942996175260244,
+      "s3": 0.061787452190753045
+     },
+     "unused": 0.8887825860566445
+    },
+    {
+     "reader": "finemath",
+     "stages": [
+      "s3",
+      "s2",
+      "s1"
+     ],
+     "docs": 18751314.359999623,
+     "usable": {
+      "s1": 20550873289.894978,
+      "s2": 20550873289.894978,
+      "s3": 20550873289.894978
+     },
+     "fractions": {
+      "s1": 0.17111216754613987,
+      "s2": 0.0,
+      "s3": 0.0
+     },
+     "unused": 0.8288878324538601
+    }
+   ]
+  },
+  "code": {
+   "need": {
+    "s1": 1406601789.44,
+    "s2": 300647710.72,
+    "s3": 300647710.72
+   },
+   "assigned": {
+    "s1": 1406601789.44,
+    "s2": 300647710.72,
+    "s3": 300647710.72
+   },
+   "shortfall": {
+    "s1": 0.0,
+    "s2": 0.0,
+    "s3": 0.0
+   },
+   "pools": [
+    {
+     "reader": "python_edu_mirror",
+     "stages": [
+      "s3",
+      "s2"
+     ],
+     "docs": 482499.3374999994,
+     "usable": {
+      "s1": 0.0,
+      "s2": 3482017585.6514974,
+      "s3": 3482017585.6514974
+     },
+     "fractions": {
+      "s1": 0.0,
+      "s2": 0.08634296160906603,
+      "s3": 0.08634296160906603
+     },
+     "unused": 0.8273140767818679
+    },
+    {
+     "reader": "python_edu_mirror",
+     "stages": [
+      "s3",
+      "s2",
+      "s1"
+     ],
+     "docs": 4110894.355500048,
+     "usable": {
+      "s1": 4668489889.888501,
+      "s2": 4668489889.888501,
+      "s3": 4668489889.888501
+     },
+     "fractions": {
+      "s1": 0.30129695525025424,
+      "s2": 0.0,
+      "s3": 0.0
+     },
+     "unused": 0.6987030447497458
+    }
+   ]
+  },
+  "wikipedia": {
+   "need": {
+    "s1": 2109902684.16,
+    "s2": 450971566.08,
+    "s3": 450971566.08
+   },
+   "assigned": {
+    "s1": 2109902684.16,
+    "s2": 450971566.08,
+    "s3": 450971566.08
+   },
+   "shortfall": {
+    "s1": 0.0,
+    "s2": 0.0,
+    "s3": 0.0
+   },
+   "pools": [
+    {
+     "reader": "wikipedia",
+     "stages": [
+      "s3",
+      "s2",
+      "s1"
+     ],
+     "docs": 3944009.517000037,
+     "usable": {
+      "s1": 3884522575.7309976,
+      "s2": 3884522575.7309976,
+      "s3": 3884522575.7309976
+     },
+     "fractions": {
+      "s1": 0.5431562419901638,
+      "s2": 0.11609446393682889,
+      "s3": 0.11609446393682889
+     },
+     "unused": 0.22465483013617848
+    }
+   ]
+  },
+  "papers": {
+   "need": {
+    "s1": 2109902684.16,
+    "s2": 601295421.44,
+    "s3": 601295421.44
+   },
+   "assigned": {
+    "s1": 2109902684.16,
+    "s2": 601295421.44,
+    "s3": 601295421.44
+   },
+   "shortfall": {
+    "s1": 0.0,
+    "s2": 0.0,
+    "s3": 0.0
+   },
+   "pools": [
+    {
+     "reader": "papers",
+     "stages": [
+      "s1"
+     ],
+     "docs": 213520.0,
+     "usable": {
+      "s1": 334114840.0,
+      "s2": 0.0,
+      "s3": 0.0
+     },
+     "fractions": {
+      "s1": 1.0,
+      "s2": 0.0,
+      "s3": 0.0
+     },
+     "unused": 0.0
+    },
+    {
+     "reader": "papers",
+     "stages": [
+      "s2",
+      "s1"
+     ],
+     "docs": 989100.0,
+     "usable": {
+      "s1": 3084965220.0,
+      "s2": 3084965220.0,
+      "s3": 0.0
+     },
+     "fractions": {
+      "s1": 0.5756265362887949,
+      "s2": 0.19491157227373865,
+      "s3": 0.0
+     },
+     "unused": 0.22946189143746643
+    },
+    {
+     "reader": "papers",
+     "stages": [
+      "s3",
+      "s2",
+      "s1"
+     ],
+     "docs": 3937560.0,
+     "usable": {
+      "s1": 32381526320.0,
+      "s2": 32381526320.0,
+      "s3": 32381526320.0
+     },
+     "fractions": {
+      "s1": 0.0,
+      "s2": 0.0,
+      "s3": 0.018569088297379556
+     },
+     "unused": 0.9814309117026204
+    }
+   ]
+  }
+ }
+}

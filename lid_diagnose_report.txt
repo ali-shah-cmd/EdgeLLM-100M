@@ -1,0 +1,81 @@
+WARNING: no --lid-model, only cleaning is checked
+
+===== finepdfs_edu -> finepdfs_edu  (HuggingFaceFW/finepdfs-edu)
+  --- cleaned example 1: 2,296 -> 2,296 chars
+      raw start : 'Islam Zinda Baad Platform Islam Zinda Baad Platform\n\nMohammed Salim is standing as the Islam Zinda Baad Platform candidate for the Rochdale constituency.\n\nThe past and the sitting MP failed to put Rochdale and its people first.\n\nWho failed '
+      clean start: 'Islam Zinda Baad Platform Islam Zinda Baad Platform\n\nMohammed Salim is standing as the Islam Zinda Baad Platform candidate for the Rochdale constituency.\n\nThe past and the sitting MP failed to put Rochdale and its people first.\n\nWho failed '
+      clean mid  : 'le MP has to fight for all this by making a case for Rochdale. I can and will, whereas others have failed to do so. I will be free from the tarnish of the expenses scandal.\n\nI will demand the return of our British troops – back home from Ir'
+  [dropped lang_score] title=None 's This | Cumulative Project-to- |\n|---|---|---|---|\n| Environmental Parameters |  |  |  |\n|  | Forward | Month | Date |\n| Air | 0 | 0 | 0 |\n| Noise | 0 | 0 | 0 |\n| Water | 0 | 0 | 0 |\n| Waste | 0 | 0 | 0 |\n| Total | 0 | 0 | 0 |\n\nCumulative '
+  [dropped lang_label] title=None 'dia usage.\n\n- **Geospatial Data**: Information about the location and spatial distribution of individuals or households, such as their addresses, zip codes, and neighborhoods.\n\n- **Health Data**: Information about the health status and medi'
+  --- cleaned example 2: 32,950 -> 32,948 chars
+      raw start : 'Independent Inventors in an Era of Burgeoning Research & Development\n\nEric S. Hintz\n\nThe early twentieth century represented a transitional period in the history of American innovation. Historians have typically assumed that the rise of ind'
+      clean start: 'Independent Inventors in an Era of Burgeoning Research & Development\n\nEric S. Hintz\n\nThe early twentieth century represented a transitional period in the history of American innovation. Historians have typically assumed that the rise of ind'
+      clean mid  : 'and Kenneth Sokoloff have introduced a related framework whereby less entrepreneurial (or perhaps less successful) inventors specialized only in the inventive act, selling or licensing their patents in the open market to\n\n18 P. R. Mallory &'
+  [dropped lang_score] title=None 'ek Event Night=Pizza | Matthew 24:36 - 27:10 |\n| Dec. 19, 2018 |  | Trek Christmas Party | Homemade Cookie & White Elephant Gift |\n| Dec. 26, 2018 |  | NO AWANA | Christmas Break |\n| Jan. 2, 2019 |  | NO AWANA | Christmas Break |\n| Jan. 9, '
+  [dropped lang_pages] title=None 'ess https://docs.google.com/document/d/1jiypNWHCD6Xn9-wLClgd0Vb8AlzooD6joJlaRBT8448/edit\n\n1/3\n\n1/29/2019\n\nJain Essay - Google Docs\n\nunthum\xa0aram\xa0cha\xa0mallim,\xa0vande\xa0muṇisuvvayam\xa0nami\xadjiṇam\xa0cha vandāmi\xa0ritthaṇemim,\xa0pāsam\xa0taha\xa0vaddhamāṇam\xa0cha\n\nT'
+  [dropped lang_label] title=None 'alls are smooth and ready for painting or wallpapering. Here’s a comprehensive guide on how to plaster walls effectively.\n\n### Tools and Materials Needed\n\nBefore you start, gather all necessary tools and materials:\n\n- **Plaster**\n- **Plaste'
+  [dropped lang_pages] title=None 'e comet transited about 9:30 AM, and we were able to obtain our observations without taking time away from nighttime observers.  The solar elongation was 25 degrees and the declination of the comet was –17 o .\n\nResults\n\nScaled to the 1997 o'
+  [dropped ocr_noise] title=None '-6:20; Psalm 124         |\n| 14   | Hebrews 7; Psalm 125                 |\n| 15   | Hebrews 8; Psalm 126                 |\n| 16   | Hebrews 9:1-10:18; Psalm 127         |\n| 17   | Hebrews 10:19-39; Psalm 128          |\n| 18   | Hebrews 11; '
+  [dropped ocr_noise] title=None 'entertaining/nurturing this idea in your mind.\n\nREFLECTION\n\nDATE:\n\nTHE SURFACE\n\n"THE GARDEN"\n\nPART 2\n\nHOW DO YOU NURTURE THE SEEDS IN YOUR MIND?\n\nInstructions: Pick an idea/seed you believe you SHOULD be nurturing? Brainstorm below all the '
+  [dropped truncated] title=None ' interior surfaces, paying special attention to any areas that may be difficult to reach.\n\n4. Rinse the ice maker with clean water and allow it to dry completely before replacing the tray.\n\n5. If the ice maker is still not producing ice, ch'
+  docs 500  config 'eng_Latn'
+  cleaning/column drops: kept 364, lang_score 62, lang_pages 30, lang_label 26, ocr_noise 17, truncated 1
+
+===== dclm -> dclm  (mlfoundations/dclm-baseline-1.0-parquet)
+  --- cleaned example 1: 14,140 -> 14,095 chars
+      raw start : 'From dicing to packing: Examining the packaging process\n\n\nDespite the many advances in assembly manufacturing since the IC was invented, the basic process has not changed significantly. This article reviews the steps used to assemble an IC '
+      clean start: 'From dicing to packing: Examining the packaging process\n\nDespite the many advances in assembly manufacturing since the IC was invented, the basic process has not changed significantly. This article reviews the steps used to assemble an IC a'
+      clean mid  : ' which is cured to form a solid covering around the IC. In this case, the encapsulant only serves to protect the die and wires; it does not form the package body.\n\nControlling time, pressure, and flow are critical issues in the encapsulatio'
+  --- cleaned example 2: 12,799 -> 12,821 chars
+      raw start : 'Thursday, April 06, 2006\n\nMore on Duke...\n\nA bitch woke up, grabbed my cup of coffee and was immediately pissed off beyond all reason by the opening segment of the Today Show. Ms. Short Timer, Katie Couric, led in with an announcement about'
+      clean start: 'Thursday, April 06, 2006\n\nMore on Duke...\n\nA bitch woke up, grabbed my cup of coffee and was immediately pissed off beyond all reason by the opening segment of the Today Show. Ms. Short Timer, Katie Couric, led in with an announcement about'
+      clean mid  : 'uition, take a big brotha named Tiny to watch your back.\n\nfahren said...\n\nand the antichrist, er rush, has chimed in calling her a ho. he must be a duke graduate.\n\nDisgusted in St. Louis said...\n\nThe shit for news and infotainment instead o'
+  [dropped lang_score] title=None "sick and scary thing is that the members and attendees don't seem to see any contradiction whatsoever with, say, Christ being a pacifist for the most part (as I recall, the one time Jesus got *really* pissed off was with people who were usi"
+  [dropped lang_score] title=None 'on peripheral. The game is developed by Harmonix, creators of the Guitar Hero and Rock Band franchises, and was a launch title for Kinect when it releases in North America on November 4, 2010. A version for PlayStation 3 is being "considere'
+  docs 500  config None
+  cleaning/column drops: kept 421, lang_score 79
+
+===== fineweb_edu -> fineweb_edu  (HuggingFaceFW/fineweb-edu)
+  --- cleaned example 1: 2,051 -> 2,055 chars
+      raw start : 'Journey - Life of Pi, Journey to the Interior, the Red Tree\nHow has your understanding of The Journey been shaped by your study of the set text, ONE text from the Stimulus Booklet and at least ONE text of your own choosing?\nMy understanding'
+      clean start: 'Journey - Life of Pi, Journey to the Interior, the Red Tree\nHow has your understanding of The Journey been shaped by your study of the set text, ONE text from the Stimulus Booklet and at least ONE text of your own choosing?\nMy understanding'
+      clean mid  : 'hallenges that they come across. Yann Martel\'s novel, Life of Pi, Pi faces the challenge of survival. Imagery and figurative language are used throughout the novel to indicate the Pi\'s anguish. "The ship sank. It made a sound like a monstro'
+  --- cleaned example 2: 8,014 -> 8,014 chars
+      raw start : '|Much of my copy of Patti Digh’s Life is a Verb is already dog-eared. Regular readers know I learn by writing, so here’s the result of my writing down what most resonated with me as I read it.\nI should note that everyone who reads this book'
+      clean start: "|Much of my copy of Patti Digh's Life is a Verb is already dog-eared. Regular readers know I learn by writing, so here's the result of my writing down what most resonated with me as I read it.\nI should note that everyone who reads this book"
+      clean mid  : 'nt or need you to tell them what to do and how to do it. They just need a gentle, helpful nudge to get out of the rut, to point them in the right direction, to suggest possibilities. This is not difficult. We just need to pay attention to w'
+  [dropped lang_score] title=None ' Loney. This is a very good book for problems of Coordinate Geometry especially the ones involving Locus. three note voicings and beyond pdf download 4/11/2013 · Following is a list of.Comprehensive Review of Coordinate pdf for shell script'
+  [dropped lang_score] title=None 'hen go to Filter > Spherize to reapply the filter. Create a new layer, and draw another circular selection that’s roughly the size of the planet. Go to Edit > Fill Selection and fill with black. Hide this layer for now by clicking the eye i'
+  docs 500  config 'sample-100BT'
+  cleaning/column drops: kept 421, lang_score 79
+
+===== python_edu_mirror -> code  (jon-tow/starcoderdata-python-edu)
+  [dropped quality] title=None 'WORKER_CLASS": "metecho.rq_worker.ConnectionClosingHerokuWorker"}\n\nif REDIS_LOCATION.startswith("rediss://"):\n    # Fix Redis errors with Heroku self-signed certificates\n    # See:\n    #   - https://github.com/django/channels_redis/issues/2'
+  --- cleaned example 1: 583 -> 548 chars
+      raw start : '<reponame>MarcelloBB/julieutils\ndef HEADER(c="=", size=50, _print=True) -> None:\n    """\n    [FUNC] HEADER:\n    This function provides support for characters headers. Giving no arguments,\n    this should print a header with ´size´ set to 50'
+      clean start: 'def HEADER(c="=", size=50, _print=True) -> None:\n    """\n    [FUNC] HEADER:\n    This function provides support for characters headers. Giving no arguments,\n    this should print a header with ´size´ set to 50 chars, with the character\n    ´'
+      clean mid  : ',\n    this should print a header with ´size´ set to 50 chars, with the character\n    ´=´. If you want to print the main scheme, you have to set the ´_print´ arg to True.\n    Otherwise, if you just want to return the output (for using that i'
+  --- cleaned example 2: 1,624 -> 1,623 chars
+      raw start : "import sys\n\nsys.path.append(\n    '/Users/lokeshkrishnappa/Desktop/python-projects/100-Days-Of-Code/Python/d018_recording_audio')\nsys.path.append(\n    '/Users/lokeshkrishnappa/Desktop/python-projects/100-Days-Of-Code/Python/d042_translation'"
+      clean start: "import sys\n\nsys.path.append(\n    '/Users/lokeshkrishnappa/Desktop/python-projects/100-Days-Of-Code/Python/d018_recording_audio')\nsys.path.append(\n    '/Users/lokeshkrishnappa/Desktop/python-projects/100-Days-Of-Code/Python/d042_translation'"
+      clean mid  : " language_code='es_ES',\n        ssml_gender=texttospeech.enums.SsmlVoiceGender.MALE\n    )\n\n    audio_config = texttospeech.types.AudioConfig(\n        audio_encoding=texttospeech.enums.AudioEncoding.LINEAR16\n    )\n\n    response = client.synt"
+  [dropped quality] title=None '   datetime(2021, 4, 6, 8),\n                datetime(2021, 4, 6, 10),\n            ],\n            "extra_column": [\n                "is",\n                "preserved",\n                "as is",\n            ],\n            "src_ip": [\n          '
+  [dropped code_data] title=None '4,  64.79255,   0.05208,  21.31974,  17.36111,   0.15625,   5.54398],\n            [-69.44444,   7.33767,  17.36111, -94.86288,  27.38455,  64.79255, 199.02954,  54.76911,  64.79255, -34.72222,  14.67534,  17.36111],\n            [-27.38455, '
+  docs 500  config None
+  cleaning/column drops: quality 284, kept 215, code_data 1
+
+===== wikipedia -> wikipedia  (wikimedia/wikipedia)
+  [dropped wiki_list] title='Bomb: A Love Story' 'he bombing of Tehran, days pass with fear and dread. But love and affection and life and hope forget the tangible fear of death; The dead are repeated in the words of the living. Death is an absolute question and love is a recurring ambigui'
+  --- cleaned example 1: 2,526 -> 2,482 chars
+      raw start : 'Oh Jeong-suk (오정숙, hanja: 吳貞淑; 21 June 1935 – 7 July 2008) was an ingan-munhwage for pansori. She was designated as an ingan-munhwage 1 May 1991. She specialized in Chunhyangga, which is the 5th Important Intangible Cultural Property of Kor'
+      clean start: 'Oh Jeong-suk (오정숙, hanja: 吳貞淑; 21 June 1935 – 7 July 2008) was an ingan-munhwage for pansori. She was designated as an ingan-munhwage 1 May 1991. She specialized in Chunhyangga, which is the 5th Important Intangible Cultural Property of Kor'
+      clean mid  : 'performance of Chunhyangga\n1973 Complete performance of Heungboga\n1974 Complete performance of Sugungga\n1975 Complete performance of Simchungga\n1976 Complete performance of Jeokbyeokga\n1977 Joined the National Changguk Company of Korea\n1980'
+  --- cleaned example 2: 206 -> 205 chars
+      raw start : "These are the results of the men's team competition in badminton at the 2011 SEA Games in Jakarta.\n\nMedalists\n\nDraw\n\nFirst round\n\nQuarterfinal\n\nSemifinal\n\nFinal\n\nReferences \n\nBadminton at the 2011 SEA Games"
+      clean start: "These are the results of the men's team competition in badminton at the 2011 SEA Games in Jakarta.\n\nMedalists\n\nDraw\n\nFirst round\n\nQuarterfinal\n\nSemifinal\n\nFinal\n\nReferences\n\nBadminton at the 2011 SEA Games"
+      clean mid  : "These are the results of the men's team competition in badminton at the 2011 SEA Games in Jakarta.\n\nMedalists\n\nDraw\n\nFirst round\n\nQuarterfinal\n\nSemifinal\n\nFinal\n\nReferences\n\nBadminton at the 2011 SEA Games"
+  [dropped wiki_list] title='Mar Jain Bhi To Kya' "kh\n Seema Sehar as Salia's Mother\n Nasar-ul-Allah Khan\n Paray Paleejo\n Esha Noor as Maria\t\n Sania\n Ayesha Ali\n Salma Shaheen\n 'Manoj\n Zakir Babar\n Ammad\n Marya Rehman\n Abbas\n Kanwal\n Murtaza\n\nChild artist\n Muhammad Ali\n Mushk Mohyuddin\n Abd"
+  [dropped wiki_disambig] title='Itá' 'Itá may refer to:\n\nItá, Paraguay, a Paraguayan city\nItá, Santa Catarina, a Brazilian municipality\nItá Dam, on the Uruguay River in Brazil\nItá Hydroelectric Power Plant, on the Uruguay River in Brazil'
+  [dropped wiki_disambig] title='Michael Schmid' 'skier\n Michael Schmid (rower) (born 1988), Swiss rower\n Michael Schmid (politician) (born 1945), Austrian architect, politician, and former Minister of Transport\n Mike Schmid (musician) American singer/songwriter\n Mike Schmid (rugby union) '
+  docs 500  config '20231101.en'
+  cleaning/column drops: kept 354, wiki_list 128, wiki_disambig 18

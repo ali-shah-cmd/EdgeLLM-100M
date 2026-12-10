@@ -1,0 +1,39 @@
+# Python
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ipynb_checkpoints/
+
+# Secrets / local settings
+.env
+*.env
+.vscode/
+.idea/
+
+# Big files: models, data, checkpoints (GitHub limit is 100 MB per file)
+model/
+*.bin
+*.pt
+*.safetensors
+*.npy
+runs/
+data/
+build/
+
+# Generated / temporary
+supply_cache/
+*.zip
+!edgellm_code.zip
+*.zip.old
+*.tmp
+*.partial
+*.log
+_write_test.txt
+
+# OS
+Thumbs.db
+Desktop.ini
+.DS_Store

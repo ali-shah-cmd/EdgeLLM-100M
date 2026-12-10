@@ -1,0 +1,552 @@
+{
+ "readers": {
+  "dclm": {
+   "key": "docs=2000;seed=0;buf=1000;code_min=None;proxy=False;lid=True;rules=((300, 2048, 4096), False, 4.2, 4, {'s1': (4096, None), 's2': (None, 32768), 's3': (None, 32768)})",
+   "feeds": "dclm",
+   "config_used": null,
+   "rows": 2000,
+   "reasons": {
+    "lang_score": 346,
+    "too_short": 274
+   },
+   "error": null,
+   "total_docs": null,
+   "chars_per_token": null,
+   "mean_rows_per_group": null,
+   "lid_skipped": false
+  },
+  "fineweb_edu": {
+   "key": "docs=2000;seed=0;buf=1000;code_min=None;proxy=False;lid=True;rules=((300, 2048, 4096), False, 4.2, 4, {'s1': (4096, None), 's2': (None, 32768), 's3': (None, 32768)})",
+   "feeds": "fineweb_edu",
+   "config_used": "sample-100BT",
+   "rows": 2000,
+   "reasons": {
+    "lang_score": 271,
+    "too_short": 250
+   },
+   "error": null,
+   "total_docs": 97270686,
+   "chars_per_token": null,
+   "mean_rows_per_group": null,
+   "lid_skipped": false
+  },
+  "finepdfs_edu": {
+   "key": "docs=2000;seed=0;buf=1000;code_min=None;proxy=False;lid=True;rules=((300, 2048, 4096), True, 4.2, 4, {'s1': (4096, None), 's2': (None, 32768), 's3': (None, 32768)})",
+   "feeds": "finepdfs_edu",
+   "config_used": "eng_Latn",
+   "rows": 2000,
+   "reasons": {
+    "lang_score": 143,
+    "lang_label": 53,
+    "lang_pages": 84,
+    "too_short": 149
+   },
+   "error": null,
+   "total_docs": 23023372,
+   "chars_per_token": null,
+   "mean_rows_per_group": null,
+   "lid_skipped": false
+  },
+  "cosmopedia": {
+   "key": "docs=2000;seed=0;buf=1000;code_min=None;proxy=False;lid=True;rules=((200, 200, 200), False, 4.2, 4, {'s1': (4096, None), 's2': (None, 32768), 's3': (None, 32768)})",
+   "feeds": "cosmopedia",
+   "config_used": "cosmopedia-v2",
+   "rows": 2000,
+   "reasons": {
+    "too_short": 15
+   },
+   "error": null,
+   "total_docs": 39134000,
+   "chars_per_token": null,
+   "mean_rows_per_group": null,
+   "lid_skipped": false
+  },
+  "gutenberg": {
+   "key": "docs=2000;seed=0;buf=1000;code_min=None;proxy=False;lid=True;rules=((300, 2048, 4096), True, 4.2, 4, {'s1': (4096, None), 's2': (None, 32768), 's3': (None, 32768)})",
+   "feeds": "gutenberg",
+   "config_used": null,
+   "rows": 2000,
+   "reasons": {
+    "lang_fasttext": 1176
+   },
+   "error": null,
+   "total_docs": null,
+   "chars_per_token": null,
+   "mean_rows_per_group": null,
+   "lid_skipped": false
+  },
+  "pd_books_filtered": {
+   "key": "docs=2000;seed=0;buf=1000;code_min=None;proxy=False;lid=True;rules=((300, 2048, 4096), True, 4.2, 4, {'s1': (4096, None), 's2': (None, 32768), 's3': (None, 32768)})",
+   "feeds": "pd_books",
+   "config_used": null,
+   "rows": 2000,
+   "reasons": {
+    "lang_fasttext": 358,
+    "too_short": 9,
+    "no_text": 4
+   },
+   "error": null,
+   "total_docs": null,
+   "chars_per_token": null,
+   "mean_rows_per_group": null,
+   "lid_skipped": false
+  },
+  "loc": {
+   "key": "docs=2000;seed=0;buf=1000;code_min=None;proxy=False;lid=True;rules=((300, 2048, 4096), True, 4.2, 4, {'s1': (4096, None), 's2': (None, 32768), 's3': (None, 32768)})",
+   "feeds": "pd_books",
+   "config_used": null,
+   "rows": 2000,
+   "reasons": {
+    "lang_fasttext": 1433
+   },
+   "error": null,
+   "total_docs": null,
+   "chars_per_token": null,
+   "mean_rows_per_group": null,
+   "lid_skipped": false
+  },
+  "doab": {
+   "key": "docs=2000;seed=0;buf=1000;code_min=None;proxy=False;lid=True;rules=((300, 2048, 4096), True, 4.2, 4, {'s1': (4096, None), 's2': (None, 32768), 's3': (None, 32768)})",
+   "feeds": "open_books",
+   "config_used": null,
+   "rows": 2000,
+   "reasons": {
+    "lang_fasttext": 1680
+   },
+   "error": null,
+   "total_docs": null,
+   "chars_per_token": null,
+   "mean_rows_per_group": 22.8555,
+   "lid_skipped": false
+  },
+  "pressbooks": {
+   "key": "docs=2000;seed=0;buf=1000;code_min=None;proxy=False;lid=True;rules=((300, 2048, 4096), True, 4.2, 4, {'s1': (4096, None), 's2': (None, 32768), 's3': (None, 32768)})",
+   "feeds": "open_books",
+   "config_used": null,
+   "rows": 1997,
+   "reasons": {
+    "lang_fasttext": 814,
+    "too_short": 1
+   },
+   "error": null,
+   "total_docs": null,
+   "chars_per_token": null,
+   "mean_rows_per_group": 53.52078117175763,
+   "lid_skipped": false
+  },
+  "libretexts": {
+   "key": "docs=2000;seed=0;buf=1000;code_min=None;proxy=False;lid=True;rules=((300, 2048, 4096), True, 4.2, 4, {'s1': (4096, None), 's2': (None, 32768), 's3': (None, 32768)})",
+   "feeds": "open_books",
+   "config_used": null,
+   "rows": 840,
+   "reasons": {
+    "lang_fasttext": 448,
+    "too_short": 2
+   },
+   "error": null,
+   "total_docs": null,
+   "chars_per_token": null,
+   "mean_rows_per_group": 74.1297619047619,
+   "lid_skipped": false
+  },
+  "papers": {
+   "key": "docs=2000;seed=0;buf=1000;code_min=None;proxy=False;lid=True;rules=((300, 2048, 4096), True, 4.2, 4, {'s1': (4096, None), 's2': (None, 32768), 's3': (None, 32768)})",
+   "feeds": "papers",
+   "config_used": null,
+   "rows": 2000,
+   "reasons": {
+    "lang_fasttext": 363
+   },
+   "error": null,
+   "total_docs": null,
+   "chars_per_token": null,
+   "mean_rows_per_group": null,
+   "lid_skipped": false
+  },
+  "wikipedia": {
+   "key": "docs=2000;seed=0;buf=1000;code_min=None;proxy=False;lid=True;rules=((200, 200, 200), True, 4.2, 4, {'s1': (4096, None), 's2': (None, 32768), 's3': (None, 32768)})",
+   "feeds": "wikipedia",
+   "config_used": "20231101.en",
+   "rows": 2000,
+   "reasons": {
+    "too_short": 769
+   },
+   "error": null,
+   "total_docs": 6407814,
+   "chars_per_token": null,
+   "mean_rows_per_group": null,
+   "lid_skipped": false
+  },
+  "finemath": {
+   "key": "docs=2000;seed=0;buf=1000;code_min=None;proxy=False;lid=True;rules=((200, 200, 200), False, 4.2, 4, {'s1': (4096, None), 's2': (None, 32768), 's3': (None, 32768)})",
+   "feeds": "math",
+   "config_used": "finemath-3plus",
+   "rows": 2000,
+   "reasons": {
+    "too_short": 129
+   },
+   "error": null,
+   "total_docs": 21405610,
+   "chars_per_token": 3.5333940852331622,
+   "mean_rows_per_group": null,
+   "lid_skipped": false
+  },
+  "finemath_4plus": {
+   "key": "docs=2000;seed=0;buf=1000;code_min=None;proxy=False;lid=True;rules=((200, 200, 200), False, 4.2, 4, {'s1': (4096, None), 's2': (None, 32768), 's3': (None, 32768)})",
+   "feeds": "math",
+   "config_used": "finemath-4plus",
+   "rows": 2000,
+   "reasons": {
+    "too_short": 99
+   },
+   "error": null,
+   "total_docs": 6699493,
+   "chars_per_token": 3.3773312638917674,
+   "mean_rows_per_group": null,
+   "lid_skipped": false
+  },
+  "python_edu_mirror": {
+   "key": "docs=2000;seed=0;buf=1000;code_min=None;proxy=False;lid=True;rules=((200, 200, 200), False, 4.2, 4, {'s1': (4096, None), 's2': (None, 32768), 's3': (None, 32768)})",
+   "feeds": "code",
+   "config_used": null,
+   "rows": 2000,
+   "reasons": {
+    "quality": 1865,
+    "too_short": 26
+   },
+   "error": null,
+   "total_docs": 12866649,
+   "chars_per_token": 2.3302108456924877,
+   "mean_rows_per_group": null,
+   "lid_skipped": false
+  }
+ },
+ "supply": {
+  "fineweb_edu": {
+   "need": {
+    "s1": 19692425052.16,
+    "s2": 2555505541.12,
+    "s3": 1803886264.32
+   },
+   "assigned": {
+    "s1": 19692425052.16,
+    "s2": 2555505541.12,
+    "s3": 1803886264.32
+   },
+   "shortfall": {
+    "s1": 0.0,
+    "s2": 0.0,
+    "s3": 0.0
+   },
+   "pools": [
+    {
+     "reader": "fineweb_edu",
+     "stages": [
+      "s1"
+     ],
+     "docs": 62058697.668000855,
+     "usable": {
+      "s1": 52899495332.86801,
+      "s2": 0.0,
+      "s3": 0.0
+     },
+     "fractions": {
+      "s1": 0.37226111380167587,
+      "s2": 0.0,
+      "s3": 0.0
+     },
+     "unused": 0.6277388861983242
+    },
+    {
+     "reader": "fineweb_edu",
+     "stages": [
+      "s2",
+      "s1"
+     ],
+     "docs": 6565771.305000014,
+     "usable": {
+      "s1": 18027905766.525,
+      "s2": 18027905766.525,
+      "s3": 0.0
+     },
+     "fractions": {
+      "s1": 0.0,
+      "s2": 0.14175276785976848,
+      "s3": 0.0
+     },
+     "unused": 0.8582472321402315
+    },
+    {
+     "reader": "fineweb_edu",
+     "stages": [
+      "s3",
+      "s2"
+     ],
+     "docs": 3307203.3239999996,
+     "usable": {
+      "s1": 0.0,
+      "s2": 27611597375.36099,
+      "s3": 27611597375.36099
+     },
+     "fractions": {
+      "s1": 0.0,
+      "s2": 0.0,
+      "s3": 0.06533074634536301
+     },
+     "unused": 0.934669253654637
+    }
+   ]
+  },
+  "cosmopedia": {
+   "need": {
+    "s1": 5626407157.76,
+    "s2": 751619276.8,
+    "s3": 1052266987.52
+   },
+   "assigned": {
+    "s1": 5626407157.76,
+    "s2": 751619276.8,
+    "s3": 1052266987.52
+   },
+   "shortfall": {
+    "s1": 0.0,
+    "s2": 0.0,
+    "s3": 0.0
+   },
+   "pools": [
+    {
+     "reader": "cosmopedia",
+     "stages": [
+      "s3",
+      "s2",
+      "s1"
+     ],
+     "docs": 38840495.0,
+     "usable": {
+      "s1": 34798735480.0,
+      "s2": 34798735480.0,
+      "s3": 34798735480.0
+     },
+     "fractions": {
+      "s1": 0.16168424168727868,
+      "s2": 0.021599039920056313,
+      "s3": 0.03023865588807884
+     },
+     "unused": 0.7864780625045862
+    }
+   ]
+  },
+  "finepdfs_edu": {
+   "need": {
+    "s1": 4219805368.32,
+    "s2": 3758096384.0,
+    "s3": 4509715660.8
+   },
+   "assigned": {
+    "s1": 4219805368.32,
+    "s2": 3758096384.0,
+    "s3": 4509715660.8
+   },
+   "shortfall": {
+    "s1": 0.0,
+    "s2": 0.0,
+    "s3": 0.0
+   },
+   "pools": [
+    {
+     "reader": "finepdfs_edu",
+     "stages": [
+      "s1"
+     ],
+     "docs": 11028195.188000105,
+     "usable": {
+      "s1": 10555709547.815996,
+      "s2": 0.0,
+      "s3": 0.0
+     },
+     "fractions": {
+      "s1": 0.3997652028226837,
+      "s2": 0.0,
+      "s3": 0.0
+     },
+     "unused": 0.6002347971773163
+    },
+    {
+     "reader": "finepdfs_edu",
+     "stages": [
+      "s2",
+      "s1"
+     ],
+     "docs": 3004550.046000015,
+     "usable": {
+      "s1": 8851634669.236,
+      "s2": 8851634669.236,
+      "s3": 0.0
+     },
+     "fractions": {
+      "s1": 0.0,
+      "s2": 0.4245652384481394,
+      "s3": 0.0
+     },
+     "unused": 0.5754347615518606
+    },
+    {
+     "reader": "finepdfs_edu",
+     "stages": [
+      "s3",
+      "s2",
+      "s1"
+     ],
+     "docs": 4052113.472000035,
+     "usable": {
+      "s1": 42695761275.51601,
+      "s2": 41261808108.92601,
+      "s3": 41261808108.92601
+     },
+     "fractions": {
+      "s1": 0.0,
+      "s2": 0.0,
+      "s3": 0.10929515373865623
+     },
+     "unused": 0.8907048462613438
+    }
+   ]
+  },
+  "math": {
+   "need": {
+    "s1": 3516504473.6,
+    "s2": 601295421.44,
+    "s3": 751619276.8
+   },
+   "assigned": {
+    "s1": 3516504473.6,
+    "s2": 601295421.44,
+    "s3": 751619276.8
+   },
+   "shortfall": {
+    "s1": 0.0,
+    "s2": 0.0,
+    "s3": 0.0
+   },
+   "pools": [
+    {
+     "reader": "finemath",
+     "stages": [
+      "s3",
+      "s2"
+     ],
+     "docs": 1273633.7950000009,
+     "usable": {
+      "s1": 0.0,
+      "s2": 10996190290.66,
+      "s3": 10996190290.66
+     },
+     "fractions": {
+      "s1": 0.0,
+      "s2": 0.0546821585973036,
+      "s3": 0.06835269824662948
+     },
+     "unused": 0.8769651431560669
+    },
+    {
+     "reader": "finemath",
+     "stages": [
+      "s3",
+      "s2",
+      "s1"
+     ],
+     "docs": 18751314.359999623,
+     "usable": {
+      "s1": 20550873289.894978,
+      "s2": 20550873289.894978,
+      "s3": 20550873289.894978
+     },
+     "fractions": {
+      "s1": 0.17111216754613987,
+      "s2": 0.0,
+      "s3": 0.0
+     },
+     "unused": 0.8288878324538601
+    }
+   ]
+  },
+  "code": {
+   "need": {
+    "s1": 1406601789.44,
+    "s2": 300647710.72,
+    "s3": 300647710.72
+   },
+   "assigned": {
+    "s1": 0.0,
+    "s2": 252026330.42600003,
+    "s3": 300647710.72
+   },
+   "shortfall": {
+    "s1": 1406601789.44,
+    "s2": 48621380.294,
+    "s3": 0.0
+   },
+   "pools": [
+    {
+     "reader": "python_edu_mirror",
+     "stages": [
+      "s3",
+      "s2",
+      "s1"
+     ],
+     "docs": 701232.370499999,
+     "usable": {
+      "s1": 552674041.146,
+      "s2": 552674041.146,
+      "s3": 552674041.146
+     },
+     "fractions": {
+      "s1": 0.0,
+      "s2": 0.45601260718417236,
+      "s3": 0.5439873928158276
+     },
+     "unused": 0.0
+    }
+   ]
+  },
+  "wikipedia": {
+   "need": {
+    "s1": 2109902684.16,
+    "s2": 450971566.08,
+    "s3": 450971566.08
+   },
+   "assigned": {
+    "s1": 2109902684.16,
+    "s2": 450971566.08,
+    "s3": 450971566.08
+   },
+   "shortfall": {
+    "s1": 0.0,
+    "s2": 0.0,
+    "s3": 0.0
+   },
+   "pools": [
+    {
+     "reader": "wikipedia",
+     "stages": [
+      "s3",
+      "s2",
+      "s1"
+     ],
+     "docs": 3944009.517000037,
+     "usable": {
+      "s1": 3884522575.7309976,
+      "s2": 3884522575.7309976,
+      "s3": 3884522575.7309976
+     },
+     "fractions": {
+      "s1": 0.5431562419901638,
+      "s2": 0.11609446393682889,
+      "s3": 0.11609446393682889
+     },
+     "unused": 0.22465483013617848
+    }
+   ]
+  }
+ }
+}

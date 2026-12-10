@@ -1,0 +1,243 @@
+supply check: 2,000 docs per reader, seed 0, tokenizer final: False, language model: yes
+
+===== dclm -> 'dclm'  (mlfoundations/dclm-baseline-1.0-parquet)  config used: None
+  rows read 2,000 | kept 1,380 (69.0%)
+  dropped: lang_score 346, too_short 274
+  may go to (fill order)      docs   share   usable tokens per 1,000 raw docs: s3 | s2 | s1
+  s1                         1,082   54.1%             0 |           0 |     487,320
+  s2,s1                        164    8.2%             0 |     234,894 |     234,894
+  s3,s2                        133    6.7%       663,542 |     663,542 |           0
+  s3,s2,s1                       1    0.1%         2,048 |       2,048 |       2,048
+  stage-3 pool varies by about 24% across 5 parts of the sample
+  raw docs in the dataset: 3,000,000,000
+  raw docs to read to cover each stage alone (rough): s3 3,839,456, s2 4,173,414, s1 38,842,293
+
+===== fineweb_edu -> 'fineweb_edu'  (HuggingFaceFW/fineweb-edu)  config used: 'sample-100BT'
+  rows read 2,000 | kept 1,479 (74.0%)
+  dropped: lang_score 271, too_short 250
+  may go to (fill order)      docs   share   usable tokens per 1,000 raw docs: s3 | s2 | s1
+  s1                         1,276   63.8%             0 |           0 |     543,838
+  s2,s1                        135    6.8%             0 |     185,338 |     185,338
+  s3,s2                         68    3.4%       286,870 |     286,870 |           0
+  stage-3 pool varies by about 33% across 5 parts of the sample
+  raw docs in the dataset: 97,270,686
+  raw docs to read to cover each stage alone (rough): s3 6,288,155, s2 5,411,822, s1 27,006,427
+
+===== finepdfs_edu -> 'finepdfs_edu'  (HuggingFaceFW/finepdfs-edu)  config used: 'eng_Latn'
+  rows read 2,000 | kept 1,571 (78.5%)
+  dropped: too_short 149, lang_score 143, lang_pages 84, lang_label 53
+  may go to (fill order)      docs   share   usable tokens per 1,000 raw docs: s3 | s2 | s1
+  s1                           958   47.9%             0 |           0 |     458,478
+  s2,s1                        261   13.1%             0 |     384,463 |     384,463
+  s3,s2,s1                     352   17.6%     1,853,640 |   1,853,640 |   1,854,453
+  stage-3 pool varies by about 6% across 5 parts of the sample
+  raw docs in the dataset: 23,023,372
+  raw docs to read to cover each stage alone (rough): s3 2,676,188, s2 1,880,641, s1 1,929,428
+
+===== cosmopedia -> 'cosmopedia'  (HuggingFaceTB/smollm-corpus)  config used: 'cosmopedia-v2'
+  rows read 2,000 | kept 1,985 (99.2%)
+  dropped: too_short 15
+  may go to (fill order)      docs   share   usable tokens per 1,000 raw docs: s3 | s2 | s1
+  s3,s2,s1                   1,985   99.2%       889,220 |     889,220 |     889,220
+  stage-3 pool varies by about 1% across 5 parts of the sample
+  raw docs in the dataset: 39,134,000
+  raw docs to read to cover each stage alone (rough): s3 1,183,360, s2 845,257, s1 6,327,351
+
+===== gutenberg -> 'gutenberg'  (common-pile/project_gutenberg)  config used: None
+  rows read 2,000 | kept 824 (41.2%)
+  dropped: lang_fasttext 1,176
+  may go to (fill order)      docs   share   usable tokens per 1,000 raw docs: s3 | s2 | s1
+  s1                            15    0.8%             0 |           0 |      10,410
+  s2,s1                         13    0.7%             0 |      18,812 |      18,812
+  s3,s2,s1                     796   39.8%    18,590,428 |  18,590,428 |  30,782,358
+  stage-3 pool varies by about 6% across 5 parts of the sample
+  raw docs in the dataset: 73,500
+  raw docs to read to cover each stage alone (rough): s3 20,215, s2 12,117, s1 11,413
+
+===== pd_books_filtered -> 'pd_books'  (common-pile/pre_1929_books_filtered)  config used: None
+  rows read 2,000 | kept 1,629 (81.5%)
+  dropped: lang_fasttext 358, too_short 9, no_text 4
+  may go to (fill order)      docs   share   usable tokens per 1,000 raw docs: s3 | s2 | s1
+  s1                            53    2.6%             0 |           0 |      34,468
+  s2,s1                         69    3.5%             0 |     100,145 |     100,145
+  s3,s2,s1                   1,507   75.3%    34,182,162 |  34,182,162 |  68,771,240
+  stage-3 pool varies by about 2% across 5 parts of the sample
+  raw docs in the dataset: 137,127
+  raw docs to read to cover each stage alone (rough): s3 61,568, s2 43,849, s1 30,620
+
+===== loc -> 'pd_books'  (common-pile/library_of_congress)  config used: None
+  rows read 2,000 | kept 567 (28.4%)
+  dropped: lang_fasttext 1,433
+  may go to (fill order)      docs   share   usable tokens per 1,000 raw docs: s3 | s2 | s1
+  s1                             9    0.5%             0 |           0 |       5,400
+  s2,s1                         25    1.2%             0 |      42,332 |      42,332
+  s3,s2,s1                     533   26.6%     9,730,421 |   9,730,421 |  16,117,102
+  stage-3 pool varies by about 16% across 5 parts of the sample
+  raw docs in the dataset: 135,000
+  raw docs to read to cover each stage alone (rough): s3 216,284, s2 153,819, s1 130,524
+
+===== doab -> 'open_books'  (common-pile/doab)  config used: None
+  rows read 2,000 | kept 320 (16.0%)
+  dropped: lang_fasttext 1,680
+  merged 22.9 rows per book on average (rows of a book are assumed to be adjacent; if this is about 1, long books are undercounted)
+  may go to (fill order)      docs   share   usable tokens per 1,000 raw docs: s3 | s2 | s1
+  s1                             1    0.1%             0 |           0 |         917
+  s2,s1                          4    0.2%             0 |       5,926 |       5,926
+  s3,s2,s1                     315   15.8%     9,629,083 |   9,629,083 |  27,195,032
+  stage-3 pool varies by about 8% across 5 parts of the sample
+  raw docs in the dataset: 20,700
+  raw docs to read to cover each stage alone (rough): s3 7,806, s2 7,801, s1 2,585
+
+===== pressbooks -> 'open_books'  (common-pile/pressbooks)  config used: None
+  rows read 1,997 | kept 1,182 (59.2%)
+  dropped: lang_fasttext 814, too_short 1
+  merged 53.5 rows per book on average (rows of a book are assumed to be adjacent; if this is about 1, long books are undercounted)
+  may go to (fill order)      docs   share   usable tokens per 1,000 raw docs: s3 | s2 | s1
+  s1                            12    0.6%             0 |           0 |       8,611
+  s2,s1                         87    4.4%             0 |     130,017 |     130,017
+  s3,s2,s1                   1,083   54.2%    24,427,233 |  24,427,233 | 112,210,083
+  stage-3 pool varies by about 52% across 5 parts of the sample
+  raw docs in the dataset: 1,997
+  raw docs to read to cover each stage alone (rough): s3 3,077, s2 3,061, s1 626
+
+===== libretexts -> 'open_books'  (common-pile/libretexts)  config used: None
+  rows read 840 | kept 390 (46.4%)
+  dropped: lang_fasttext 448, too_short 2
+  merged 74.1 rows per book on average (rows of a book are assumed to be adjacent; if this is about 1, long books are undercounted)
+  may go to (fill order)      docs   share   usable tokens per 1,000 raw docs: s3 | s2 | s1
+  s1                            17    2.0%             0 |           0 |      21,118
+  s2,s1                         12    1.4%             0 |      43,258 |      43,258
+  s3,s2,s1                     361   43.0%    20,910,510 |  20,910,510 |  58,455,148
+  stage-3 pool varies by about 6% across 5 parts of the sample
+  raw docs in the dataset: 840
+  raw docs to read to cover each stage alone (rough): s3 3,594, s2 3,587, s1 1,202
+
+===== papers -> 'papers'  (common-pile/peS2o)  config used: None
+  rows read 2,000 | kept 1,637 (81.8%)
+  dropped: lang_fasttext 363
+  may go to (fill order)      docs   share   usable tokens per 1,000 raw docs: s3 | s2 | s1
+  s1                            68    3.4%             0 |           0 |      53,203
+  s2,s1                        315   15.8%             0 |     491,236 |     491,236
+  s3,s2,s1                   1,254   62.7%     5,156,294 |   5,156,294 |   5,156,294
+  stage-3 pool varies by about 3% across 5 parts of the sample
+  raw docs in the dataset: 6,280,000
+  raw docs to read to cover each stage alone (rough): s3 116,614, s2 106,471, s1 370,111
+
+===== wikipedia -> 'wikipedia'  (wikimedia/wikipedia)  config used: '20231101.en'
+  rows read 2,000 | kept 1,231 (61.5%)
+  dropped: too_short 769
+  may go to (fill order)      docs   share   usable tokens per 1,000 raw docs: s3 | s2 | s1
+  s3,s2,s1                   1,231   61.5%       606,216 |     606,216 |     606,216
+  stage-3 pool varies by about 7% across 5 parts of the sample
+  raw docs in the dataset: 6,407,814
+  raw docs to read to cover each stage alone (rough): s3 743,912, s2 743,912, s1 3,480,444
+
+===== finemath -> 'math'  (HuggingFaceTB/finemath)  config used: 'finemath-3plus'
+  rows read 2,000 | kept 1,871 (93.5%)
+  dropped: too_short 129
+  observed 3.53 chars/token with the exact tokenizer
+  may go to (fill order)      docs   share   usable tokens per 1,000 raw docs: s3 | s2 | s1
+  s3,s2                        119    6.0%       568,290 |     568,290 |           0
+  s3,s2,s1                   1,752   87.6%       960,070 |     960,070 |     960,070
+  stage-3 pool varies by about 9% across 5 parts of the sample
+  raw docs in the dataset: 21,405,610
+  raw docs to read to cover each stage alone (rough): s3 491,782, s2 393,425, s1 3,662,760
+
+===== finemath_4plus -> 'math'  (HuggingFaceTB/finemath)  config used: 'finemath-4plus'
+  rows read 2,000 | kept 1,901 (95.0%)
+  dropped: too_short 99
+  observed 3.38 chars/token with the exact tokenizer
+  may go to (fill order)      docs   share   usable tokens per 1,000 raw docs: s3 | s2 | s1
+  s3,s2                        139    7.0%       546,672 |     546,672 |           0
+  s3,s2,s1                   1,762   88.1%       948,362 |     948,362 |     948,362
+  stage-3 pool varies by about 10% across 5 parts of the sample
+  raw docs in the dataset: 6,699,493
+  raw docs to read to cover each stage alone (rough): s3 502,744, s2 402,195, s1 3,707,977
+
+===== python_edu_mirror -> 'code'  (jon-tow/starcoderdata-python-edu)  config used: None
+  rows read 2,000 | kept 714 (35.7%)
+  dropped: quality 1,181, too_short 105
+  observed 2.28 chars/token with the exact tokenizer
+  may go to (fill order)      docs   share   usable tokens per 1,000 raw docs: s3 | s2 | s1
+  s3,s2                         75    3.8%       270,624 |     270,624 |           0
+  s3,s2,s1                     639   31.9%       362,836 |     362,836 |     362,836
+  stage-3 pool varies by about 9% across 5 parts of the sample
+  raw docs in the dataset: 12,866,649
+  raw docs to read to cover each stage alone (rough): s3 474,612, s2 474,612, s1 3,876,682
+
+===== SUPPLY: dclm   (readers counted: dclm)
+  stage     need B  assigned B  shortfall B
+  s3         2.556       2.556        0.000
+  s2         3.758       3.758        0.000
+  s1        28.132      28.132        0.000
+  documents no stage needed: about 4128.97B tokens (each pool counted at its first-choice stage)
+
+===== SUPPLY: fineweb_edu   (readers counted: fineweb_edu)
+  stage     need B  assigned B  shortfall B
+  s3         1.804       1.804        0.000
+  s2         2.556       2.556        0.000
+  s1        19.692      19.692        0.000
+  documents no stage needed: about 74.78B tokens (each pool counted at its first-choice stage)
+
+===== SUPPLY: cosmopedia   (readers counted: cosmopedia)
+  stage     need B  assigned B  shortfall B
+  s3         1.052       1.052        0.000
+  s2         0.752       0.752        0.000
+  s1         5.626       5.626        0.000
+  documents no stage needed: about 27.37B tokens (each pool counted at its first-choice stage)
+
+===== SUPPLY: finepdfs_edu   (readers counted: finepdfs_edu)
+  stage     need B  assigned B  shortfall B
+  s3         4.961       4.961        0.000
+  s2         4.209       4.209        0.000
+  s1         5.204       5.204        0.000
+  documents no stage needed: about 47.71B tokens (each pool counted at its first-choice stage)
+
+===== SUPPLY: pd_books   (readers counted: pd_books_filtered, loc)
+  stage     need B  assigned B  shortfall B
+  s3         2.105       2.105        0.000
+  s2         1.503       1.503        0.000
+  s1         2.110       2.110        0.000
+  documents no stage needed: about 1.37B tokens (each pool counted at its first-choice stage)
+
+===== SUPPLY: gutenberg   (readers counted: gutenberg)
+  stage     need B  assigned B  shortfall B
+  s3         0.376       0.376        0.000
+  s2         0.225       0.225        0.000
+  s1         0.352       0.352        0.000
+  documents no stage needed: about 0.55B tokens (each pool counted at its first-choice stage)
+
+===== SUPPLY: open_books   (readers counted: doab, pressbooks, libretexts)
+  stage     need B  assigned B  shortfall B
+  s3         0.075       0.075        0.000
+  s2         0.075       0.075        0.000
+  s1         0.070       0.070        0.000
+  documents no stage needed: about 0.09B tokens (each pool counted at its first-choice stage)
+
+===== SUPPLY: math   (readers counted: finemath)
+  stage     need B  assigned B  shortfall B
+  s3         0.752       0.752        0.000
+  s2         0.601       0.601        0.000
+  s1         3.517       3.517        0.000
+  documents no stage needed: about 27.85B tokens (each pool counted at its first-choice stage)
+
+===== SUPPLY: code   (readers counted: python_edu_mirror)
+  stage     need B  assigned B  shortfall B
+  s3         0.301       0.301        0.000
+  s2         0.301       0.301        0.000
+  s1         1.407       1.407        0.000
+  documents no stage needed: about 6.14B tokens (each pool counted at its first-choice stage)
+
+===== SUPPLY: wikipedia   (readers counted: wikipedia)
+  stage     need B  assigned B  shortfall B
+  s3         0.451       0.451        0.000
+  s2         0.451       0.451        0.000
+  s1         2.110       2.110        0.000
+  documents no stage needed: about 0.87B tokens (each pool counted at its first-choice stage)
+
+===== SUPPLY: papers   (readers counted: papers)
+  stage     need B  assigned B  shortfall B
+  s3         0.601       0.601        0.000
+  s2         0.601       0.601        0.000
+  s1         2.110       2.110        0.000
+  documents no stage needed: about 32.49B tokens (each pool counted at its first-choice stage)

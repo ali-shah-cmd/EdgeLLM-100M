@@ -1,0 +1,466 @@
+config coverage OK: 11 sources, 15 readers
+
+===== dclm -> config source 'dclm'  (mlfoundations/dclm-baseline-1.0-parquet)  [ran]
+  config used: None
+  --- row 0
+  text                           str, 7968 chars: 'Monday, October 08, 2007\n\nThe 10 Contact Commandments\n\nHear ye, hear ye, there is unrest in this wicked town! The downfall of our civilization is near. Heed me you heathens! I have been chosen by my o'
+  url                            str, 71 chars: 'http://almostliterary.blogspot.com/2007/10/10-contact-commandments.html'
+  id                             str, 47 chars: '<urn:uuid:d12a37ad-6420-4816-8f4e-93cc39d14258>'
+  language                       str, 2 chars: 'en'
+  language_score                 0.9582730531692505
+  fasttext_score                 0.020381689071655273
+  -> text: 7,968 chars, ~1,897 est. tokens at 4.2 chars/token
+  check text                         OK  "Monday, October 08, 2007\n\nThe 10 Contact Commandments\n\n
+  check language                     OK  'en'
+  check language_score               OK  0.9582730531692505
+  check fasttext_score               OK  0.020381689071655273
+  check url                          OK  'http://almostliterary.blogspot.com/2007/10/10-contact-comma
+  --- row 1
+  text                           str, 3180 chars: 'Difference between revisions of "Computational Lexicology"\n\nFrom ACL Wiki\nJump to: navigation, search\nm (added reference, fixed spelling)\nm (References)\nLine 29: Line 29:\nAmsler, R.A. (1980). \'\'The St'
+  url                            str, 87 chars: 'http://aclweb.org/aclwiki/index.php?title=Computational_Lexicology&diff=3389&oldid=3388'
+  id                             str, 47 chars: '<urn:uuid:45efd594-ee80-45bf-84af-9189e7eab07b>'
+  language                       str, 2 chars: 'en'
+  language_score                 0.935030996799469
+  fasttext_score                 0.04430490732192993
+  -> text: 3,180 chars, ~757 est. tokens at 4.2 chars/token
+  check text                         OK  'Difference between revisions of "Computational Lexicology"\
+  check language                     OK  'en'
+  check language_score               OK  0.935030996799469
+  check fasttext_score               OK  0.04430490732192993
+  check url                          OK  'http://aclweb.org/aclwiki/index.php?title=Computational_Lex
+
+===== fineweb_edu -> config source 'fineweb_edu'  (HuggingFaceFW/fineweb-edu)  [new config: sample-10BT ran but is too small; the 100BT and 350BT names are from memory, first that loads is used]
+  config used: 'sample-100BT'
+  --- row 0
+  text                           str, 39132 chars: '6 February 2013\nThe Age of The Universe\nProfessor Carolin Crawford\nThe idea that the Universe might have an age is a relatively new concept, one that became recognised only during the past century. Ev'
+  id                             str, 47 chars: '<urn:uuid:dc448018-900c-442b-a825-30b5920f07cf>'
+  dump                           str, 15 chars: 'CC-MAIN-2015-11'
+  url                            str, 68 chars: 'http://www.gresham.ac.uk/lectures-and-events/the-age-of-the-universe'
+  file_path                      str, 139 chars: 's3://commoncrawl/crawl-data/CC-MAIN-2015-11/segments/1424936462472.19/warc/CC-MAIN-20150226074102-00119-ip-10-28-5-156.ec2.internal.warc.gz'
+  language                       str, 2 chars: 'en'
+  language_score                 0.9548284411430359
+  token_count                    7992
+  score                          3.828125
+  int_score                      4
+  -> text: 39,132 chars, ~9,317 est. tokens at 4.2 chars/token
+  check text                         OK  '6 February 2013\nThe Age of The Universe\nProfessor Carolin
+  check language                     OK  'en'
+  check language_score               OK  0.9548284411430359
+  check int_score                    OK  4
+  check score                        OK  3.828125
+  check url                          OK  'http://www.gresham.ac.uk/lectures-and-events/the-age-of-the
+  --- row 1
+  text                           str, 920 chars: 'Brunanburh in 937: Bromborough or Lanchester?\nOrdinary Meeting of Fellows (Fellows and Guests Only)\n‘Brunanburh in 937: Bromborough or Lanchester?’\nAndrew Breeze, FSA\nThe English victory over invading'
+  id                             str, 47 chars: '<urn:uuid:d1390317-4cfe-4c3b-9e13-ad20daa2155b>'
+  dump                           str, 15 chars: 'CC-MAIN-2019-18'
+  url                            str, 82 chars: 'https://www.sal.org.uk/events/2014/12/brunanburh-in-937-bromborough-or-lanchester/'
+  file_path                      str, 126 chars: 's3://commoncrawl/crawl-data/CC-MAIN-2019-18/segments/1555578530060.34/warc/CC-MAIN-20190420220657-20190421002657-00103.warc.gz'
+  language                       str, 2 chars: 'en'
+  language_score                 0.9304766654968262
+  token_count                    223
+  score                          2.65625
+  int_score                      3
+  -> text: 920 chars, ~219 est. tokens at 4.2 chars/token
+  check text                         OK  'Brunanburh in 937: Bromborough or Lanchester?\nOrdinary Mee
+  check language                     OK  'en'
+  check language_score               OK  0.9304766654968262
+  check int_score                    OK  3
+  check score                        OK  2.65625
+  check url                          OK  'https://www.sal.org.uk/events/2014/12/brunanburh-in-937-bro
+
+===== finepdfs_edu -> config source 'finepdfs_edu'  (HuggingFaceFW/finepdfs-edu)  [ran; the 'pages' language rule needs per_page_languages]
+  config used: 'eng_Latn'
+  --- row 0
+  text                           str, 7807 chars: '| Date       | Period 1                                      | Period 2 | Break | Period 3                                      | Period 4 | Lunch | Period 5                                      |\n|--'
+  id                             str, 47 chars: '<urn:uuid:108f8004-c8a2-4dd3-89b7-fb2af42cdfa7>'
+  dump                           str, 15 chars: 'CC-MAIN-2017-30'
+  url                            str, 119 chars: 'http://liskeard.cornwall.sch.uk/images/Documents-Liskeard-School-and-Community-College/Exams/Year-10-Mock-Timetable.pdf'
+  date                           str, 20 chars: '2017-07-21T18:44:54Z'
+  file_path                      str, 109 chars: 'crawl-data/CC-MAIN-2017-30/segments/1500549423808.34/warc/CC-MAIN-20170721182450-20170721202450-00439.warc.gz'
+  offset                         195108698
+  token_count                    1155
+  language                       str, 8 chars: 'eng_Latn'
+  page_average_lid               str, 8 chars: 'eng_Latn'
+  page_average_lid_score         0.8213676810264587
+  full_doc_lid                   str, 8 chars: 'eng_Latn'
+  full_doc_lid_score             0.8213676810264587
+  per_page_languages             list of 1 str, most common: [('eng_Latn', 1)]
+  is_truncated                   False
+  extractor                      str, 7 chars: 'rolmOCR'
+  page_ends                      list of 1, first items: [7807]
+  fw_edu_scores                  list of 1, first items: [1.5]
+  minhash_cluster_size           1
+  duplicate_count                0
+  -> text: 7,807 chars, ~1,858 est. tokens at 4.2 chars/token
+  check text                         OK  '| Date       | Period 1                                    
+  check full_doc_lid                 OK  'eng_Latn'
+  check full_doc_lid_score           OK  0.8213676810264587
+  check per_page_languages           OK  ['eng_Latn']
+  check minhash_cluster_size         OK  1
+  check duplicate_count              OK  0
+  check extractor                    OK  'rolmOCR'
+  check is_truncated                 OK  False
+  check token_count                  OK  1155
+  --- row 1
+  text                           str, 3133 chars: 'First Grade Summer Reading List 2017\n\nMrs. Sette and Mrs. Heroux\n\nPlease read for at least 15 minutes every day and complete the book response sheet for your favorite book.  Return the sheet on the fi'
+  id                             str, 47 chars: '<urn:uuid:deb6ebca-2612-4781-a15c-9b51bb2eda53>'
+  dump                           str, 15 chars: 'CC-MAIN-2018-39'
+  url                            str, 80 chars: 'http://bfccps.org/wordpress/wp-content/uploads/2015/05/2017SummerReading-Gr1.pdf'
+  date                           str, 20 chars: '2018-09-20T06:37:31Z'
+  file_path                      str, 108 chars: 'crawl-data/CC-MAIN-2018-39/segments/1537267156418.7/warc/CC-MAIN-20180920062055-20180920082055-00457.warc.gz'
+  offset                         31918546
+  token_count                    818
+  language                       str, 8 chars: 'eng_Latn'
+  page_average_lid               str, 8 chars: 'eng_Latn'
+  page_average_lid_score         0.5647311806678772
+  full_doc_lid                   str, 8 chars: 'eng_Latn'
+  full_doc_lid_score             0.9926638603210449
+  per_page_languages             list of 3 str, most common: [('eng_Latn', 1), ('ast_Latn', 1), ('unknown', 1)]
+  is_truncated                   False
+  extractor                      str, 7 chars: 'docling'
+  page_ends                      list of 3, first items: [1786, 2724, 3133]
+  fw_edu_scores                  list of 1, first items: [2.6875]
+  minhash_cluster_size           1
+  duplicate_count                0
+  -> text: 3,133 chars, ~745 est. tokens at 4.2 chars/token
+  check text                         OK  'First Grade Summer Reading List 2017\n\nMrs. Sette and Mrs.
+  check full_doc_lid                 OK  'eng_Latn'
+  check full_doc_lid_score           OK  0.9926638603210449
+  check per_page_languages           OK  ['eng_Latn', 'ast_Latn', 'unknown']
+  check minhash_cluster_size         OK  1
+  check duplicate_count              OK  0
+  check extractor                    OK  'docling'
+  check is_truncated                 OK  False
+  check token_count                  OK  818
+
+===== cosmopedia -> config source 'cosmopedia'  (HuggingFaceTB/smollm-corpus)  [ran; the prompt column exists but is never used]
+  config used: 'cosmopedia-v2'
+  --- row 0
+  prompt                         str, 1792 chars: 'Write a real-life story shared by someone in a reddit forum. The story should be somehow related to this text snippet: \n“Do you think the right answer to the question "what does having no natural pred'
+  text                           str, 3110 chars: ' Ever since I was a kid, I’ve been fascinated by herpetoculture – the husbandry of reptiles and amphibians as pets. As an adult, I turned my childhood passion into a successful business, breeding and '
+  token_length                   626
+  audience                       str, 7 chars: 'general'
+  format                         str, 12 chars: 'story_reddit'
+  seed_data                      str, 13 chars: 'openhermes2.5'
+  -> text: 3,110 chars, ~740 est. tokens at 4.2 chars/token
+  check text                         OK  " Ever since I was a kid, I’ve been fascinated by herpetocul
+  check audience                     OK  'general'
+  check format                       OK  'story_reddit'
+  check token_length                 OK  626
+  --- row 1
+  prompt                         str, 1613 chars: 'Here is an extract from a webpage:\n"JM Financial\'s consolidated net profit increased by 31.01% YoY for FY22. This is the highest ever annual operating net profit reported.\nMumbai, May 24, 2022: While '
+  text                           str, 2518 chars: ' Welcome to Money Matters! Today we will learn about how companies measure their success through something called "financial statements." Have you ever wondered how businesses keep track of whether th'
+  token_length                   566
+  audience                       str, 22 chars: 'middle_school_students'
+  format                         str, 29 chars: 'textbook_unconditionned_topic'
+  seed_data                      str, 7 chars: 'fineweb'
+  -> text: 2,518 chars, ~599 est. tokens at 4.2 chars/token
+  check text                         OK  ' Welcome to Money Matters! Today we will learn about how co
+  check audience                     OK  'middle_school_students'
+  check format                       OK  'textbook_unconditionned_topic'
+  check token_length                 OK  566
+
+===== gutenberg -> config source 'gutenberg'  (common-pile/project_gutenberg)  [ran]
+  config used: None
+  --- row 0
+  id                             str, 5 chars: '58713'
+  text                           str, 253303 chars: 'Produced by Ramon Pajares Box and the Online Distributed\nProofreading Team at http://www.pgdp.net (This file was\nproduced from images generously made available by The\nInternet Archive/American Librari'
+  source                         str, 17 chars: 'project gutenberg'
+  added                          str, 26 chars: '2024-05-14T13:38:09.096562'
+  metadata                       dict: license='Public Domain', language='es', url='https://www.gutenberg.org/ebooks/58713.txt.utf-8', title='México tal cual es'
+  -> text: 253,303 chars, ~60,310 est. tokens at 4.2 chars/token
+  check text                         OK  'Produced by Ramon Pajares Box and the Online Distributed\nP
+  check metadata.language            OK  'es'
+  --- row 1
+  id                             str, 5 chars: '24543'
+  text                           str, 34845 chars: 'Produced by Greg Weeks, Stephen Blundell and the Online\nDistributed Proofreading Team at https://www.pgdp.net\n\n\n\n\n\n\n\n\n\n[Illustration]\n\n\n    THE\n CIRCUIT\n    RIDERS\n\n\n On the Board,\n they were just lit'
+  source                         str, 17 chars: 'project gutenberg'
+  added                          str, 26 chars: '2024-05-14T13:07:33.995844'
+  metadata                       dict: license='Public Domain', language='en', url='https://www.gutenberg.org/ebooks/24543.txt.utf-8', title='The Circuit Riders'
+  -> text: 34,845 chars, ~8,296 est. tokens at 4.2 chars/token
+  check text                         OK  'Produced by Greg Weeks, Stephen Blundell and the Online\nDi
+  check metadata.language            OK  'en'
+
+===== pd_books_filtered -> config source 'pd_books'  (common-pile/pre_1929_books_filtered)  [new]
+  config used: None
+  --- row 0
+  added                          str, 26 chars: '2024-06-13T13:18:25.341771'
+  id                             str, 24 chars: 'johnbullinamer00paulrich'
+  metadata                       dict: author='Paulding, James Kirke, 1778-1860.', hathi_url='https://babel.hathitrust.org/cgi/pt?id=uc2.ark:/13960/fk4wh2dm0m', htid='uc2.ark:/13960/fk4wh2dm0m', ia_ark_id='ark:/13960/fk4wh2dm0m', ia_url='https://archive.org/details/johnbullinamer00paulrich', language='eng', license='Public Domain', place='nyu', provenance='public_library_1929_dolma-0022.json.gz:3', text_file_url='https://archive.org/download/johnbullinamer00paulrich/johnbullinamer00paulrich_, title='John Bull in America, or, The new Munchausen.', year=1825.0
+  source                         str, 14 chars: 'public_library'
+  text                           str, 315164 chars: '[L. S.] BE IT REMEMBERED, That on the first day of February, A. D. 1 f!2i in the forty-ninth year of the Independence of the United Slates" of America Oharles Wiley, of the said district, hath deposit'
+  -> text: 315,164 chars, ~75,039 est. tokens at 4.2 chars/token
+  check text                         OK  '[L. S.] BE IT REMEMBERED, That on the first day of February
+  check metadata.year                OK  1825.0
+  check metadata.language            OK  'eng'
+  --- row 1
+  added                          str, 26 chars: '2024-06-13T13:23:34.353423'
+  id                             str, 26 chars: 'steamboilersthei00parsrich'
+  metadata                       dict: author='Parsons, Harry de Berkeley, 1862-1935.', hathi_url='https://babel.hathitrust.org/cgi/pt?id=uc2.ark:/13960/t8gf0p51t', htid='uc2.ark:/13960/t8gf0p51t', ia_ark_id='ark:/13960/t8gf0p51t', ia_url='https://archive.org/details/steamboilersthei00parsrich', language='eng', license='Public Domain', place='nyu', provenance='public_library_1929_dolma-0023.json.gz:7', text_file_url='https://archive.org/download/steamboilersthei00parsrich/steamboilersthei00parsr, title='Steam-boilers : their theory and design / by H. de B. Parsons.', year=1907.0
+  source                         str, 14 chars: 'public_library'
+  text                           str, 458107 chars: 'PREFACE \nIN presenting this book to the Engineering Profession and to fellow students in practical science, the Author desires to state that no claim is made for originality. In fact it would be nearl'
+  -> text: 458,107 chars, ~109,073 est. tokens at 4.2 chars/token
+  check text                         OK  'PREFACE \nIN presenting this book to the Engineering Profes
+  check metadata.year                OK  1907.0
+  check metadata.language            OK  'eng'
+
+===== loc -> config source 'pd_books'  (common-pile/library_of_congress)  [new]
+  config used: None
+  --- row 0
+  id                             str, 11 chars: 'unk82105144'
+  text                           str, 41707 chars: 'v-\\\\V \n\n\n\nRULES AND REGULATIONS \n\n\n\nCOURSE OF STUDY \n\n\n\nPublic Schools \n\n\n\nUNION SCHOOL DISTEICT, \n\n\n\nCONCORD, N. H. \n\n\n\nCONCOR® : \n\nPRINTED BY THE REPUBLICAN PRESS ASSOCIATION. \n1874. \n\n\n\n/ \n\n\n\nRULES'
+  source                         str, 9 chars: 'loc_books'
+  added                          str, 26 chars: '2024-05-14T18:04:02.792205'
+  metadata                       dict: license='Public Domain', title='Rules and regulations and course of study of the public schools...', author='Concord, n.h. Union School District', year=1874, language='english', item_url='https://www.loc.gov/item/unk82105144', text_file_url='https://tile.loc.gov/storage-services/public/gdcmassbookdig/rulesregulations00c
+  -> text: 41,707 chars, ~9,930 est. tokens at 4.2 chars/token
+  check text                         OK  'v-\\\\V \n\n\n\nRULES AND REGULATIONS \n\n\n\nCOURSE OF STU
+  check metadata.year                OK  1874
+  check metadata.language            OK  'english'
+  --- row 1
+  id                             str, 8 chars: '19018194'
+  text                           str, 29328 chars: '3 570 \n.15 \n.V3 \nCopy 1 \n\n\n\nTHE WAR PROBLEM OF THE \nUNITED STATES \n\n\n\nCOMMENCEMENT ADDRESS \n\n\n\nBY \n\nCHARLES RICHARD VAN HISE \n\nPRESIDENT OF THE UNIVERSITY OF WISCONSIN \n\n\n\nTHE WAR PROBLEM OF THE \nUNIT'
+  source                         str, 9 chars: 'loc_books'
+  added                          str, 26 chars: '2024-05-15T03:51:26.246222'
+  metadata                       dict: license='Public Domain', title='The war problem of the United States : commencement address', author='Van Hise, Charles Richard', year=1918, language='english', item_url='https://www.loc.gov/item/19018194', text_file_url='https://tile.loc.gov/storage-services/public/gdcmassbookdig/warproblemofunit00v
+  -> text: 29,328 chars, ~6,982 est. tokens at 4.2 chars/token
+  check text                         OK  '3 570 \n.15 \n.V3 \nCopy 1 \n\n\n\nTHE WAR PROBLEM OF THE \
+  check metadata.year                OK  1918
+  check metadata.language            OK  'english'
+
+===== doab -> config source 'open_books'  (common-pile/doab)  [ran]
+  config used: None
+  --- row 0
+  id                             str, 39 chars: '9cacd2f4-75d6-41d1-a5d9-a208ce12270a.13'
+  text                           str, 31147 chars: '*Article* **An Update on Ciguatoxins and CTX-like Toxicity in Fish from Different Trophic Levels of the Selvagens Islands (NE Atlantic, Madeira, Portugal)**\n\n**Pedro Reis Costa 1,2,\\*, Pablo Estévez 3'
+  source                         str, 4 chars: 'doab'
+  added                          str, 26 chars: '2025-04-07T04:06:55.118223'
+  created                        str, 14 chars: '2-2-2023 17:47'
+  metadata                       dict: license='Creative Commons - Attribution - https://creativecommons.org/licenses/by/4.0/', book_id='9cacd2f4-75d6-41d1-a5d9-a208ce12270a', url='https://mdpi.com/books/pdfview/book/6701', author='', title='Ciguatoxins', publisher='MDPI - Multidisciplinary Digital Publishing Institute', isbn='9783036564289', section_idx=13
+  -> text: 31,147 chars, ~7,415 est. tokens at 4.2 chars/token
+  check text                         OK  '*Article* **An Update on Ciguatoxins and CTX-like Toxicity 
+  check metadata.book_id             OK  '9cacd2f4-75d6-41d1-a5d9-a208ce12270a'
+  check metadata.section_idx         OK  13
+  --- row 1
+  id                             str, 38 chars: '0004847e-ab80-435d-9a35-50f7f1b13b00.5'
+  text                           str, 2147 chars: '**Meet the editor**\n\nGorazd Drevenšek holds an MSc degree in Pharmacology and a PhD degree in Medical Sciences, both from the University of Ljubljana, Faculty of Medicine. He started his research in c'
+  source                         str, 4 chars: 'doab'
+  added                          str, 26 chars: '2025-04-07T03:56:57.614117'
+  created                        str, 15 chars: '1-12-2023 17:26'
+  metadata                       dict: license='Creative Commons - Attribution - https://creativecommons.org/licenses/by/3.0/', book_id='0004847e-ab80-435d-9a35-50f7f1b13b00', url='https://mts.intechopen.com/storage/books/5994/authors_book/authors_book.pdf', author='', title='Sex Hormones in Neurodegenerative Processes and Diseases', publisher='IntechOpen', isbn='9781789230154', section_idx=5
+  -> text: 2,147 chars, ~511 est. tokens at 4.2 chars/token
+  check text                         OK  "**Meet the editor**\n\nGorazd Drevenšek holds an MSc degree
+  check metadata.book_id             OK  '0004847e-ab80-435d-9a35-50f7f1b13b00'
+  check metadata.section_idx         OK  5
+
+===== pressbooks -> config source 'open_books'  (common-pile/pressbooks)  [ran]
+  config used: None
+  --- row 0
+  id                             str, 110 chars: 'https://ecampusontario.pressbooks.pub/conversationalai/chapter/1-into-converstational-ai/#chapter-5-section-10'
+  text                           str, 7246 chars: 'Conversational AI Theory\n1 Overview of Conversational AI\nWhat is Conversational AI?\nConversational artificial intelligence can be defined is the application of computing technology to facilitate a nat'
+  source                         str, 10 chars: 'pressbooks'
+  added                          str, 26 chars: '2025-03-22T05:08:51.688175'
+  created                        str, 9 chars: '11-7-2024'
+  metadata                       dict: license='Creative Commons - Attribution - https://creativecommons.org/licenses/by/4.0/', url='https://ecampusontario.pressbooks.pub/conversationalai/chapter/1-into-conversta, book_url='https://ecampusontario.pressbooks.pub/conversationalai/front-matter/forward/', title='A Pragmatic Guide to Conversational AI', author='Ross Bigelow', institution='Georgian College', subject='Artificial intelligence'
+  -> text: 7,246 chars, ~1,725 est. tokens at 4.2 chars/token
+  check text                         OK  'Conversational AI Theory\n1 Overview of Conversational AI\n
+  check metadata.book_url            OK  'https://ecampusontario.pressbooks.pub/conversationalai/fron
+  --- row 1
+  id                             str, 90 chars: 'https://openoregon.pressbooks.pub/socialprovisioning3/chapter/tracking-real-gdp-over-time/'
+  text                           str, 5894 chars: '5.4 – Tracking Real GDP over Time\nLearning Objectives\nBy the end of this section, you will be able to:\n- Explain recessions, depressions, peaks, and troughs\n- Evaluate the importance of tracking real '
+  source                         str, 10 chars: 'pressbooks'
+  added                          str, 26 chars: '2025-03-22T05:48:35.010828'
+  created                        str, 9 chars: '01-3-2025'
+  metadata                       dict: license='Creative Commons - Attribution - https://creativecommons.org/licenses/by/4.0/', url='https://openoregon.pressbooks.pub/socialprovisioning3/chapter/tracking-real-gdp, book_url='https://openoregon.pressbooks.pub/socialprovisioning3/front-matter/preface/', title='Principles of Economics: Scarcity and Social Provisioning (3rd Ed.)', author='Erik Dean, Justin Elardo, Mitch Green, Benjamin Wilson, Sebastian Berger, Richa, institution='', subject='Economics'
+  -> text: 5,894 chars, ~1,403 est. tokens at 4.2 chars/token
+  check text                         OK  "5.4 – Tracking Real GDP over Time\nLearning Objectives\nBy 
+  check metadata.book_url            OK  'https://openoregon.pressbooks.pub/socialprovisioning3/front
+
+===== libretexts -> config source 'open_books'  (common-pile/libretexts)  [new]
+  config used: None
+  --- row 0
+  id                             str, 181 chars: 'https://math.libretexts.org/Bookshelves/PreAlgebra/Pre-Algebra_I_(Illustrative_Mathematics_-_Grade_7)/05%3A_Untitled_Chapter_5/5.02%3A_New_Page/5.2.5%3A_Subtracting_Rational_Numbers'
+  text                           str, 4490 chars: "5.2.5: Subtracting Rational Numbers\nLesson\nLet's bring addition and subtraction together.\nExercise \\(\\PageIndex{1}\\): Number Talk: Missing Addend\nSolve each equation mentally. Rewrite each addition eq"
+  source                         str, 10 chars: 'libretexts'
+  added                          str, 26 chars: '2025-03-17T19:52:13.324908'
+  created                        datetime.datetime(2020, 4, 12, 2, 55, 50)
+  metadata                       dict: license='Creative Commons - Attribution - https://creativecommons.org/licenses/by/4.0/', url='https://math.libretexts.org/Bookshelves/PreAlgebra/Pre-Algebra_I_(Illustrative_, book_url='https://commons.libretexts.org/book/math-34975', title='5.2.5: Subtracting Rational Numbers', author='Illustrative Mathematics'
+  -> text: 4,490 chars, ~1,069 est. tokens at 4.2 chars/token
+  check text                         OK  "5.2.5: Subtracting Rational Numbers\nLesson\nLet's bring ad
+  check metadata.book_url            OK  'https://commons.libretexts.org/book/math-34975'
+  --- row 1
+  id                             str, 204 chars: "https://math.libretexts.org/Bookshelves/PreAlgebra/Pre-Algebra_I_(Illustrative_Mathematics_-_Grade_7)/02%3A_Introducing_Proportional_Relationships/2.5%3A_Let's_Put_it_to_Work/2.5.1%3A_Four_Representat"
+  text                           str, 3826 chars: "2.5.1: Four Representations\nLesson\nLet's contrast relationships that are and are not proportional in four different ways.\nExercise \\(\\PageIndex{1}\\): Which is the Bluest?\n1. Which group of blocks is t"
+  source                         str, 10 chars: 'libretexts'
+  added                          str, 26 chars: '2025-03-17T19:52:09.608321'
+  created                        datetime.datetime(2020, 4, 2, 19, 51, 36)
+  metadata                       dict: license='Creative Commons - Attribution - https://creativecommons.org/licenses/by/4.0/', url="https://math.libretexts.org/Bookshelves/PreAlgebra/Pre-Algebra_I_(Illustrative_, book_url='https://commons.libretexts.org/book/math-34975', title='2.5.1: Four Representations', author='Illustrative Mathematics'
+  -> text: 3,826 chars, ~910 est. tokens at 4.2 chars/token
+  check text                         OK  "2.5.1: Four Representations\nLesson\nLet's contrast relatio
+  check metadata.book_url            OK  'https://commons.libretexts.org/book/math-34975'
+
+===== papers -> config source 'papers'  (common-pile/peS2o)  [ran]
+  config used: None
+  --- row 0
+  added                          str, 24 chars: '2019-10-17T14:37:17.849Z'
+  created                        str, 23 chars: '2019-10-17T00:00:00.000'
+  id                             str, 9 chars: '204741283'
+  metadata                       dict: extfieldsofstudy=['Medicine', 'Biology'], oa_license='CCBY', oa_status='GOLD', oa_url='https://www.nature.com/articles/s41598-019-51443-y.pdf', pdf_hash='6898c5ab4020c9a7de87083b620e000206d55727', pdf_src='PubMedCentral', provenance='20241012_202828_00062_s4wg2_b1a9227c-280a-4fd2-b18d-2bc3cb5c50f0.zst:3', s2fieldsofstudy=['Agricultural And Food Sciences', 'Biology'], sha1='6898c5ab4020c9a7de87083b620e000206d55727', year=2019
+  source                         str, 11 chars: 'pes2o/s2orc'
+  text                           str, 24379 chars: 'Identification of conserved and novel miRNAs responsive to heat stress in flowering Chinese cabbage using high-throughput sequencing\n\nPlant microRNAs (miRNAs) are noncoding and endogenous key regulato'
+  version                        str, 14 chars: 'v3-fos-license'
+  -> text: 24,379 chars, ~5,804 est. tokens at 4.2 chars/token
+  check text                         OK  "Identification of conserved and novel miRNAs responsive to 
+  check metadata.s2fieldsofstudy     OK  ['Agricultural And Food Sciences', 'Biology']
+  check metadata.year                OK  2019
+  --- row 1
+  added                          str, 24 chars: '2014-10-01T00:00:00.000Z'
+  created                        str, 23 chars: '2009-08-19T00:00:00.000'
+  id                             str, 7 chars: '1888017'
+  metadata                       dict: extfieldsofstudy=['Medicine', 'Biology'], oa_license='CCBY', oa_status='GOLD', oa_url='https://virologyj.biomedcentral.com/track/pdf/10.1186/1743-422X-6-128', pdf_hash='566b3a5d6811b9a86d21bee40a0b7b015ef2e755', pdf_src='PubMedCentral', provenance='20241012_202828_00062_s4wg2_deccf728-04d3-42ab-a80b-3a524ea7923c.zst:14', s2fieldsofstudy=['Medicine'], sha1='566b3a5d6811b9a86d21bee40a0b7b015ef2e755', year=2009
+  source                         str, 11 chars: 'pes2o/s2orc'
+  text                           str, 17383 chars: 'Hepatitis B virus genotypes/subgenotypes in voluntary blood donors in Makassar, South Sulawesi, Indonesia\n\nBackground Hepatitis B virus (HBV) genotype appears to show varying geographic distribution. '
+  version                        str, 14 chars: 'v3-fos-license'
+  -> text: 17,383 chars, ~4,138 est. tokens at 4.2 chars/token
+  check text                         OK  "Hepatitis B virus genotypes/subgenotypes in voluntary blood
+  check metadata.s2fieldsofstudy     OK  ['Medicine']
+  check metadata.year                OK  2009
+
+===== wikipedia -> config source 'wikipedia'  (wikimedia/wikipedia)  [ran]
+  config used: '20231101.en'
+  --- row 0
+  id                             str, 8 chars: '14993493'
+  url                            str, 34 chars: 'https://en.wikipedia.org/wiki/KGNV'
+  title                          str, 4 chars: 'KGNV'
+  text                           str, 153 chars: 'KGNV may refer to:\n\n KGNV (FM), a radio station (89.9 FM) licensed to Washington, Missouri, United States\n the ICAO code for Gainesville Regional Airport'
+  -> text: 153 chars, ~36 est. tokens at 4.2 chars/token
+  check text                         OK  'KGNV may refer to:\n\n KGNV (FM), a radio station (89.9 FM)
+  check title                        OK  'KGNV'
+  check url                          OK  'https://en.wikipedia.org/wiki/KGNV'
+  --- row 1
+  id                             str, 8 chars: '43619704'
+  url                            str, 75 chars: 'https://en.wikipedia.org/wiki/List%20of%20tallest%20buildings%20in%20Athens'
+  title                          str, 35 chars: 'List of tallest buildings in Athens'
+  text                           str, 860 chars: 'In Athens, buildings are not allowed to surpass 12 floors so as not to block the view toward the Parthenon. Specifically up until 1968 the maximum allowed height of a building was 35 meters, but from '
+  -> text: 860 chars, ~204 est. tokens at 4.2 chars/token
+  check text                         OK  "In Athens, buildings are not allowed to surpass 12 floors s
+  check title                        OK  'List of tallest buildings in Athens'
+  check url                          OK  'https://en.wikipedia.org/wiki/List%20of%20tallest%20buildin
+
+===== finemath -> config source 'math'  (HuggingFaceTB/finemath)  [ran; the only math source (Nemotron-CC-Math is gated)]
+  config used: 'finemath-3plus'
+  --- row 0
+  url                            str, 51 chars: 'https://gmatclub.com/forum/sc-27982.html?fl=similar'
+  fetch_time                     1506120680000000000
+  content_mime_type              str, 9 chars: 'text/html'
+  warc_filename                  str, 109 chars: 'crawl-data/CC-MAIN-2017-39/segments/1505818689373.65/warc/CC-MAIN-20170922220838-20170923000838-00390.warc.gz'
+  warc_record_offset             692657550
+  warc_record_length             40261
+  text                           str, 2478 chars: 'It is currently 22 Sep 2017, 15:51\n\n### GMAT Club Daily Prep\n\n#### Thank you for using the timer - this advanced tool can estimate your performance and suggest more practice questions. We have subscri'
+  token_count                    685
+  char_count                     2478
+  metadata                       str, 440 chars: '{"found_math": false, "script_math_tex": 0, "script_math_asciimath": 0, "math_annotations": 0, "math_alttext": 0, "mathml": 0, "mathjax_tag": 0, "mathjax_inline_tex": 0, "mathjax_display_tex": 0, "mat'
+  score                          2.890625
+  int_score                      3
+  crawl                          str, 15 chars: 'CC-MAIN-2017-39'
+  snapshot_type                  str, 6 chars: 'latest'
+  language                       str, 2 chars: 'en'
+  language_score                 0.9407288432121277
+  -> text: 2,478 chars, ~590 est. tokens at 4.2 chars/token
+  check text                         OK  'It is currently 22 Sep 2017, 15:51\n\n### GMAT Club Daily P
+  check int_score                    OK  3
+  check score                        OK  2.890625
+  check token_count                  OK  685
+  --- row 1
+  url                            str, 75 chars: 'https://au.mathworks.com/matlabcentral/answers/745387-addition-in-3d-matrix'
+  fetch_time                     1618866496000000000
+  content_mime_type              str, 9 chars: 'text/html'
+  warc_filename                  str, 109 chars: 'crawl-data/CC-MAIN-2021-17/segments/1618038917413.71/warc/CC-MAIN-20210419204416-20210419234416-00320.warc.gz'
+  warc_record_offset             230147617
+  warc_record_length             23357
+  text                           str, 940 chars: '18 views (last 30 days)\nHello,\nHow can I sum in 3D using intervals;\nexample:\n(62x50x341) 3d matrix\nI want to add the following intervals in 3D:\nIntervals; 8,30,31,31,30,31,30,31,31,28,31,29\nis it poss'
+  token_count                    297
+  char_count                     940
+  metadata                       str, 440 chars: '{"found_math": false, "script_math_tex": 0, "script_math_asciimath": 0, "math_annotations": 0, "math_alttext": 0, "mathml": 0, "mathjax_tag": 0, "mathjax_inline_tex": 0, "mathjax_display_tex": 0, "mat'
+  score                          2.890625
+  int_score                      3
+  crawl                          str, 15 chars: 'CC-MAIN-2021-17'
+  snapshot_type                  str, 6 chars: 'latest'
+  language                       str, 2 chars: 'en'
+  language_score                 0.744579017162323
+  -> text: 940 chars, ~223 est. tokens at 4.2 chars/token
+  check text                         OK  '18 views (last 30 days)\nHello,\nHow can I sum in 3D using 
+  check int_score                    OK  3
+  check score                        OK  2.890625
+  check token_count                  OK  297
+
+===== finemath_4plus -> config source 'math'  (HuggingFaceTB/finemath)  [new; candidate replacement for 3plus (higher quality, smaller)]
+  config used: 'finemath-4plus'
+  --- row 0
+  url                            str, 48 chars: 'https://www.jiskha.com/display.cgi?id=1240354890'
+  fetch_time                     1511596534000000000
+  content_mime_type              str, 9 chars: 'text/html'
+  warc_filename                  str, 109 chars: 'crawl-data/CC-MAIN-2017-47/segments/1510934809695.97/warc/CC-MAIN-20171125071427-20171125091427-00721.warc.gz'
+  warc_record_offset             813869716
+  warc_record_length             3901
+  text                           str, 1886 chars: "# Math\n\nposted by .\n\nTwenty equals four decreased by twice an unknown number.\n\nI need the equation and the solution please I'm almost finished!!!!!!!!!!!!!!!!!!!!\n\n• Math -\n\nFrom what you have said, t"
+  token_count                    491
+  char_count                     1886
+  metadata                       str, 440 chars: '{"found_math": false, "script_math_tex": 0, "script_math_asciimath": 0, "math_annotations": 0, "math_alttext": 0, "mathml": 0, "mathjax_tag": 0, "mathjax_inline_tex": 0, "mathjax_display_tex": 0, "mat'
+  score                          3.53125
+  int_score                      4
+  crawl                          str, 15 chars: 'CC-MAIN-2017-47'
+  snapshot_type                  str, 6 chars: 'latest'
+  language                       str, 2 chars: 'en'
+  language_score                 0.914584755897522
+  -> text: 1,886 chars, ~449 est. tokens at 4.2 chars/token
+  check text                         OK  '# Math\n\nposted by .\n\nTwenty equals four decreased by tw
+  check int_score                    OK  4
+  check score                        OK  3.53125
+  check token_count                  OK  491
+  --- row 1
+  url                            str, 48 chars: 'https://studylib.net/doc/18388817/electric-field'
+  fetch_time                     1607002764000000000
+  content_mime_type              str, 9 chars: 'text/html'
+  warc_filename                  str, 109 chars: 'crawl-data/CC-MAIN-2020-50/segments/1606141727782.88/warc/CC-MAIN-20201203124807-20201203154807-00364.warc.gz'
+  warc_record_offset             394187825
+  warc_record_length             13656
+  text                           str, 2103 chars: '# Electric Field\n\n```Electric Field\n• Take a small positive test charge q0 at some\npoint in space P.\n• Find the force produced on it by all of the\nother charges in the system.\n• Each of those forces p'
+  token_count                    602
+  char_count                     2103
+  metadata                       str, 440 chars: '{"found_math": false, "script_math_tex": 0, "script_math_asciimath": 0, "math_annotations": 0, "math_alttext": 0, "mathml": 0, "mathjax_tag": 0, "mathjax_inline_tex": 0, "mathjax_display_tex": 0, "mat'
+  score                          3.734375
+  int_score                      4
+  crawl                          str, 15 chars: 'CC-MAIN-2020-50'
+  snapshot_type                  str, 6 chars: 'latest'
+  language                       str, 2 chars: 'en'
+  language_score                 0.8903380632400513
+  -> text: 2,103 chars, ~500 est. tokens at 4.2 chars/token
+  check text                         OK  '# Electric Field\n\n```Electric Field\n• Take a small posit
+  check int_score                    OK  4
+  check score                        OK  3.734375
+  check token_count                  OK  602
+
+===== python_edu_mirror -> config source 'code'  (jon-tow/starcoderdata-python-edu)  [new; text is in `content`; first line is <reponame>]
+  config used: None
+  --- row 0
+  max_stars_repo_path            str, 34 chars: 'hardware/nucleo/movementControl.py'
+  max_stars_repo_name            str, 28 chars: 'diaconuccalin/BFMC2020.Helga'
+  max_stars_count                0
+  id                             str, 8 chars: '12450141'
+  content                        str, 3377 chars: 'import time\n\nfrom threading import Thread\n\nfrom templates.workerprocess import WorkerProcess\n\nclass MovementControl(WorkerProcess):\n    # ===================================== Worker process ========='
+  score                          3.015625
+  int_score                      3
+  -> content: 3,377 chars, ~804 est. tokens at 4.2 chars/token
+  check content                      OK  'import time\n\nfrom threading import Thread\n\nfrom templat
+  check int_score                    OK  3
+  --- row 1
+  max_stars_repo_path            str, 22 chars: 'reentry/jsonbackend.py'
+  max_stars_repo_name            str, 21 chars: 'giovannipizzi/reentry'
+  max_stars_count                0
+  id                             str, 7 chars: '2526959'
+  content                        str, 9922 chars: '<filename>reentry/jsonbackend.py\n# -*- coding: utf8 -*-\n"""A backend that uses a json file to store entry points."""\nimport json\n\nimport six\n\nfrom reentry.abcbackend import BackendInterface\nfrom reent'
+  score                          3.171875
+  int_score                      3
+  -> content: 9,922 chars, ~2,362 est. tokens at 4.2 chars/token
+  check content                      OK  '<filename>reentry/jsonbackend.py\n# -*- coding: utf8 -*-\n"
+  check int_score                    OK  3
