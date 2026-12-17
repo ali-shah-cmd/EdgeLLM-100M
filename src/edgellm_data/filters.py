@@ -1,3 +1,10 @@
+# ----------------------------------------------------------------------------------------------
+# File: src/edgellm_data/filters.py
+# What it is for: the keep-or-drop decision for one document, the same for the supply check and
+# the real build: quality score, language, cleaning, length. It also wraps the fastText language
+# model and makes the hash used to find duplicates.
+# Used by: build.py, supply_check.py, train_tokenizer.py, lid_diagnose.py.
+# ----------------------------------------------------------------------------------------------
 """Per-document filters shared by the supply check and the real build.
 
 One entry point, process(), takes a raw dataset row for one config source and
@@ -35,6 +42,8 @@ from .normalize import normalize
 MISSING = object()
 
 
+# Reads a value from a nested dataset row by a dotted name like "metadata.year". Returns MISSING
+# if it is not there.
 def get_path(row: dict, path: str):
     """Look up 'a.b' in nested dicts; return MISSING when absent."""
     cur = row
@@ -48,6 +57,8 @@ def get_path(row: dict, path: str):
 # ---------------------------------------------------------------- results
 
 
+# The answer for one document: keep or not, the drop reason, the cleaned text, its token count
+# and the stages it may go to.
 @dataclass(frozen=True)
 class Result:
     keep: bool
@@ -67,6 +78,7 @@ REASONS = (
 )
 
 
+# Small helper: makes a "drop" Result with the given reason.
 def _drop(reason: str) -> Result:
     return Result(False, reason)
 
@@ -74,6 +86,8 @@ def _drop(reason: str) -> Result:
 # ---------------------------------------------------------------- token counts
 
 
+# Counts tokens for the length checks. With the final tokenizer (now) it uses the real
+# tokenizer; earlier it used rough estimates.
 class TokenCounter:
     """Token counts for the length checks.
 
@@ -87,6 +101,8 @@ class TokenCounter:
 
     EXACT_SOURCES = ("math", "code")
 
+    # Loads the real tokenizer (or GPT-2's, or nothing for the rough estimate), depending on the
+    # settings in config.py.
     def __init__(self, proxy_only: bool = False):
         self._enc = None
         self._final = None
@@ -104,6 +120,7 @@ class TokenCounter:
                     "(or use TokenCounter(proxy_only=True) for a rough count)") from e
             self._enc = tiktoken.get_encoding("gpt2")
 
+    # Returns the number of tokens in a text.
     def count(self, text: str, source_name: str) -> int:
         if self._final is not None:
             return len(self._final.encode(text, add_special_tokens=False).ids)
@@ -115,6 +132,8 @@ class TokenCounter:
 # ---------------------------------------------------------------- fastText language id
 
 
+# Wrapper around the fastText language model (lid.176.bin). Checks several slices of a long text
+# so a book's front pages alone do not decide its language.
 class LanguageID:
     """Wraps a fastText language-id model (lid.176.bin or lid.176.ftz).
 
@@ -129,15 +148,19 @@ class LanguageID:
     SLICE = 1000
     POSITIONS = (0.1, 0.3, 0.5, 0.7, 0.9)
 
+    # Keeps the loaded fastText model.
     def __init__(self, model):
         self._model = model
 
+    # Loads the fastText model file from disk.
     @classmethod
     def load(cls, path: str | Path) -> "LanguageID":
         import fasttext  # pip install fasttext-wheel
 
         return cls(fasttext.load_model(str(path)))
 
+    # Asks fastText for the most likely language of a snippet. Returns (label, probability). Has
+    # a fallback for fastText builds that break with numpy 2.
     def _top1(self, snippet: str) -> tuple[str, float]:
         try:
             labels, probs = self._model.predict(snippet, k=1)
@@ -148,6 +171,8 @@ class LanguageID:
             prob, label = self._model.f.predict(snippet + "\n", 1, 0.0, "strict")[0]
             return label, float(prob)
 
+    # Cuts a text into the pieces that are checked: the whole text if short, else 5 slices of
+    # 1,000 characters spread over the text.
     def slices(self, text: str) -> list[str]:
         n = len(text)
         if n <= 3 * self.SLICE:
@@ -155,6 +180,7 @@ class LanguageID:
         h = self.SLICE // 2
         return [text[max(0, int(n * f) - h): int(n * f) + h] for f in self.POSITIONS]
 
+    # Language guess for each slice, after removing math, URLs, digits and symbols.
     def slice_preds(self, text: str) -> list[tuple[str, float]]:
         out = []
         for s in self.slices(text):
@@ -164,6 +190,7 @@ class LanguageID:
             out.append(self._top1(s))
         return out
 
+    # Average English probability over the slices (0 to 1).
     def english_score(self, text: str) -> float:
         preds = self.slice_preds(text)
         scores = [p if lab == "__label__en" else 0.0 for lab, p in preds]
@@ -178,11 +205,15 @@ _LID_STRIP = re.compile(
     re.S)
 
 
+# Prepares text for fastText: removes LaTeX math, URLs, digits and symbols, and puts it on one
+# line.
 def lid_view(text: str) -> str:
     """What fastText sees: no math, URLs, digits or symbols; one line."""
     return " ".join(_LID_STRIP.sub(" ", text).split())
 
 
+# Decides if a text passes the fastText English rule of its source ("majority": enough slices
+# are English; or "mean": the average English probability is high enough).
 def fasttext_pass(lid, text: str, rule: C.LangRule) -> bool:
     """mode "mean": mean English prob >= min_score. mode "majority": at least
     min_slice_share of the slices are English with prob >= slice_min."""
@@ -198,6 +229,8 @@ def fasttext_pass(lid, text: str, rule: C.LangRule) -> bool:
 # ---------------------------------------------------------------- quality and language
 
 
+# The minimum quality score (int_score) a source needs: 3 for code, FineWeb-Edu and math; none
+# for the others.
 def _default_min_int_score(source_name: str) -> int | None:
     if source_name == "code":
         return C.CODE_MIN_INT_SCORE
@@ -206,6 +239,7 @@ def _default_min_int_score(source_name: str) -> int | None:
     return None
 
 
+# Checks the dataset's quality score column. Returns a drop reason or "".
 def _check_quality(source_name: str, row: dict, min_int_score: int | None) -> str:
     """Return a reason code, or "" when the row passes."""
     need = min_int_score if min_int_score is not None else _default_min_int_score(source_name)
@@ -217,6 +251,8 @@ def _check_quality(source_name: str, row: dict, min_int_score: int | None) -> st
     return "" if val >= need else "quality"
 
 
+# Checks language using only the dataset's own columns (language label and score; for FinePDFs
+# also the per-page labels). Returns a drop reason or "".
 def check_language_columns(rule: C.LangRule, row: dict) -> str:
     """Language rules that only need dataset columns. "" = pass, else a reason."""
     if rule.kind == "column":
@@ -257,6 +293,8 @@ def check_language_columns(rule: C.LangRule, row: dict) -> str:
 # ---------------------------------------------------------------- cleaning
 
 
+# Runs all cleaning for one document: the source-specific cleaners around normalize(). Returns
+# (cleaned text, drop reason or "").
 def clean(source_name: str, text: str, row: dict | None = None) -> tuple[str, str]:
     """Source-specific cleaning around the generic normalize(). Returns (text, reason)."""
     row = row or {}
@@ -269,6 +307,8 @@ def clean(source_name: str, text: str, row: dict | None = None) -> tuple[str, st
     return cleaners.post_clean(source_name, normalize(text), row)
 
 
+# Makes a 16-byte fingerprint of a text, ignoring upper/lower case and spacing. Two documents
+# with the same fingerprint are treated as duplicates.
 def doc_hash(text: str) -> bytes:
     """Exact-dedup key: case and whitespace insensitive, 16 bytes."""
     return hashlib.blake2b(" ".join(text.lower().split()).encode("utf-8"), digest_size=16).digest()
@@ -277,6 +317,8 @@ def doc_hash(text: str) -> bytes:
 # ---------------------------------------------------------------- entry point
 
 
+# First part of the decision for one row: text present, quality score, language columns,
+# cleaning. Returns (cleaned text, "") or ("", drop reason).
 def prepare(src: C.Source, row: dict, *, text_field: str = "text",
             min_int_score: int | None = None) -> tuple[str, str]:
     """Steps 1-4 of process(): (cleaned text, "") or ("", drop reason)."""
@@ -297,6 +339,8 @@ def prepare(src: C.Source, row: dict, *, text_field: str = "text",
     return text, ""
 
 
+# The full decision for one row: prepare(), the fastText check if the source needs it, then the
+# token count and the stages it may go to. Returns a Result.
 def process(src: C.Source, row: dict, counter: TokenCounter, *, text_field: str = "text",
             lid: LanguageID | None = None, min_int_score: int | None = None) -> Result:
     """Filter and clean one raw row of config source `src`.
@@ -321,6 +365,8 @@ def process(src: C.Source, row: dict, counter: TokenCounter, *, text_field: str 
         return _drop("too_short")
     return Result(True, "", text, n, stages)
 
+# prepare() + fastText for many rows. Has no tokenizer work, so the build can run it in parallel
+# worker processes.
 def filter_rows(src: C.Source, rows: list[dict], *, text_field: str = "text",
                 lid: LanguageID | None = None, min_int_score: int | None = None) -> list[tuple[str, str]]:
     """Steps 1-5 of process() for many rows: (cleaned text, "") or ("", reason).
@@ -337,6 +383,8 @@ def filter_rows(src: C.Source, rows: list[dict], *, text_field: str = "text",
     return out
 
 
+# Last step for many rows: tokenizes all kept texts in one fast batch call and does the length
+# check. Returns (Result, token ids) per row.
 def finish_batch(src: C.Source, prepared: list[tuple[str, str]], tokenizer
                  ) -> list[tuple[Result, list[int] | None]]:
     """Step 6 of process() for the output of filter_rows: one encode_batch() call
@@ -353,6 +401,8 @@ def finish_batch(src: C.Source, prepared: list[tuple[str, str]], tokenizer
     return out
 
 
+# process() for many rows at once (filter_rows + finish_batch). Gives the same decisions, is
+# faster, and returns the token ids so nothing is tokenized twice. Used by the build.
 def process_batch(src: C.Source, rows: list[dict], tokenizer, *, text_field: str = "text",
                   lid: LanguageID | None = None, min_int_score: int | None = None
                   ) -> list[tuple[Result, list[int] | None]]:

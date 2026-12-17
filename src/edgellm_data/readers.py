@@ -1,3 +1,9 @@
+# ----------------------------------------------------------------------------------------------
+# File: src/edgellm_data/readers.py
+# What it is for: says WHERE each source's data comes from: which Hugging Face dataset, which
+# config, which column holds the text, and how book sections are grouped.
+# Used by: build_data.py, supply_check.py, peek_sources.py, train_tokenizer.py.
+# ----------------------------------------------------------------------------------------------
 """Where each config source reads its data from: dataset repos, configs, columns.
 
 One table shared by tools/peek_sources.py, tools/supply_check.py and (later)
@@ -11,6 +17,8 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 
+# Describes one Hugging Face dataset that feeds a source (one source can have several readers,
+# e.g. pd_books = two datasets). The READERS table below lists them all.
 @dataclass(frozen=True)
 class Reader:
     feeds: str  # which config source this reader supplies

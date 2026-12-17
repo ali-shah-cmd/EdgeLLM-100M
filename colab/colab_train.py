@@ -1,3 +1,11 @@
+# ----------------------------------------------------------------------------------------------
+# File: colab/colab_train.py
+# What it is for: runs tools/train.py on a Colab TPU with everything stored on Google Drive.
+# Each session it restores the newest checkpoint from Drive, copies the current stage's data to
+# the VM (checking every file), runs training stage by stage, copies checkpoints back to Drive
+# every minute, and stops cleanly before the session ends.
+# Used by: the notebook colab/EdgeLLM_Colab_TPU.ipynb (cells 2a, 2b, 3a).
+# ----------------------------------------------------------------------------------------------
 """Run tools/train.py on a Colab TPU, with the data and checkpoints on Google Drive.
 
 tools/train.py is used unchanged. This script wraps it:
@@ -56,6 +64,7 @@ GB = 1 << 30
 MARKER = ".verified.json"  # in the local data folder: files copied and checked this session
 
 
+# Prints a message with the time, so the Colab output is easy to follow.
 def say(msg: str) -> None:
     print(f"[colab {time.strftime('%H:%M:%S')}] {msg}", flush=True)
 
@@ -63,13 +72,16 @@ def say(msg: str) -> None:
 # ---------------------------------------------------------------- helpers
 
 
+# Shows copy progress (GB done, speed, minutes left) at most every 30 seconds.
 class Progress:
+    # Starts the counter for a copy of `total` bytes.
     def __init__(self, total: int, label: str):
         self.total, self.label, self.done = total, label, 0
         self.lock = threading.Lock()
         self.t0 = time.time()
         self.last = 0.0
 
+    # Adds copied bytes and prints a progress line now and then (thread-safe).
     def add(self, n: int) -> None:
         with self.lock:
             self.done += n
@@ -83,6 +95,8 @@ class Progress:
                     f"{rate / (1 << 20):.0f} MB/s, about {eta / 60:.0f} min left")
 
 
+# Copies a file and computes its SHA-256 checksum at the same time. Writes to a temporary name
+# first and renames at the end, so a broken copy never looks complete.
 def copy_hash(src: Path, dst: Path, progress: Progress | None = None) -> str:
     """Copy src -> dst (temporary name, then rename) and return the sha256 of the bytes copied."""
     h = hashlib.sha256()
@@ -106,12 +120,14 @@ def copy_hash(src: Path, dst: Path, progress: Progress | None = None) -> str:
     return h.hexdigest()
 
 
+# Saves a JSON file safely (temporary name, then rename).
 def write_json(path: Path, obj) -> None:
     tmp = path.with_name(path.name + ".partial")
     tmp.write_text(json.dumps(obj, indent=1), encoding="utf-8")
     os.replace(tmp, path)
 
 
+# Computes the SHA-256 checksum of a file.
 def sha256_file(path: Path) -> str:
     h = hashlib.sha256()
     with open(path, "rb") as f:
@@ -123,14 +139,17 @@ def sha256_file(path: Path) -> str:
     return h.hexdigest()
 
 
+# Reads the step number from a checkpoint file name (step_0001000.pt -> 1000).
 def ckpt_step(p: Path) -> int:
     return int(p.name.split("_")[1].split(".")[0])
 
 
+# Checkpoints in the local run folder, oldest first.
 def local_ckpts(run: Path) -> list[Path]:
     return sorted((run / "ckpt").glob("step_*.pt"), key=ckpt_step)
 
 
+# The step of the newest local checkpoint (0 if there is none).
 def local_step(run: Path) -> int:
     cks = local_ckpts(run)
     return ckpt_step(cks[-1]) if cks else 0
@@ -139,6 +158,7 @@ def local_step(run: Path) -> int:
 # ---------------------------------------------------------------- plan
 
 
+# Steps per stage: the full plan, or the lengths given like "s1=150,s2=30,s3=20".
 def stage_steps(spec: str | None) -> dict[str, int]:
     steps = {s: C.STAGES[s].shards * C.STEPS_PER_SHARD for s in C.STAGE_ORDER}
     if spec:
@@ -148,6 +168,7 @@ def stage_steps(spec: str | None) -> dict[str, int]:
     return steps
 
 
+# Start and end step of every stage.
 def stage_bounds(steps: dict[str, int]) -> dict[str, tuple[int, int]]:
     out, start = {}, 0
     for s in C.STAGE_ORDER:
@@ -156,6 +177,7 @@ def stage_bounds(steps: dict[str, int]) -> dict[str, tuple[int, int]]:
     return out
 
 
+# Which stage a global step is in (None after the end).
 def stage_at(step: int, bounds) -> str | None:
     for s, (_, b) in bounds.items():
         if step < b:
@@ -163,6 +185,8 @@ def stage_at(step: int, bounds) -> str | None:
     return None
 
 
+# Using the file sizes in manifest.json, lists the sources whose file is too short for a stage
+# of the given length (empty list = enough data).
 def stage_shortfall(manifest: dict, stage: str, steps: int) -> list[str]:
     """Sources whose file (per manifest sizes) has fewer rows than `steps` of this stage need."""
     st = C.STAGES[stage]
@@ -177,6 +201,8 @@ def stage_shortfall(manifest: dict, stage: str, steps: int) -> list[str]:
     return out
 
 
+# The longest stage the uploaded files allow (searches for the largest number of steps with no
+# shortfall). Used for S1_STEPS = "max".
 def max_stage_steps(manifest: dict, stage: str) -> int:
     """Largest number of steps of `stage` that the files in the manifest can serve."""
     lo, hi = 0, C.STAGES[stage].shards * C.STEPS_PER_SHARD
@@ -189,6 +215,7 @@ def max_stage_steps(manifest: dict, stage: str) -> int:
     return lo
 
 
+# The data file paths (relative) of one stage.
 def stage_rel(stage: str) -> list[str]:
     return sorted(f"build/train/{stage}/{p.name}" for p in LD.stage_files(".", stage).values())
 
@@ -196,9 +223,13 @@ def stage_rel(stage: str) -> list[str]:
 # ---------------------------------------------------------------- data
 
 
+# The data copy on the Colab VM: real, checked files for the current stage, and empty same-size
+# placeholder files for the other stages.
 class LocalData:
     """The local copy of the data: real files for one stage, placeholders for the others."""
 
+    # Remembers where the data is on Drive and locally, and which files were already copied and
+    # checked in this session.
     def __init__(self, src: Path, dst: Path, manifest: dict, workers: int):
         self.src, self.dst, self.files, self.workers = src, dst, manifest["files"], workers
         self.marker_path = dst / MARKER
@@ -207,18 +238,24 @@ class LocalData:
             self.verified = json.loads(self.marker_path.read_text(encoding="utf-8"))
         dst.mkdir(parents=True, exist_ok=True)
 
+    # Saves the list of copied-and-checked files.
     def _save_marker(self) -> None:
         write_json(self.marker_path, self.verified)
 
+    # Files every stage needs: the held-out files and the tokenizer.
     def common(self) -> list[str]:
         return sorted(r for r in self.files if r.startswith(("build/heldout/", "tokenizer/")))
 
+    # True if a local file is a complete, checked copy (right size and checksum).
     def _is_real(self, rel: str) -> bool:
         p = self.dst / rel
         v = self.verified.get(rel)
         return bool(v) and p.exists() and p.stat().st_size == v["size"] == self.files[rel]["size"] \
             and v["sha256"] == self.files[rel]["sha256"]
 
+    # Gets the VM ready for a stage: turns other stages' files into placeholders (frees space),
+    # checks there is enough space, then copies this stage's files from Drive in parallel and
+    # checks each one against the manifest.
     def prepare(self, stage: str) -> None:
         missing = []
         for other in C.STAGE_ORDER:
@@ -260,6 +297,8 @@ class LocalData:
         say(f"copying {len(todo)} files ({total / GB:.1f} GB) for {stage} from Drive, checking sha256")
         prog = Progress(total, f"copy {stage}")
 
+        # Copies one file from Drive and checks its checksum; tries twice, then stops with an
+        # error.
         def one(rel: str) -> tuple[str, str]:
             want = self.files[rel]["sha256"]
             for attempt in (1, 2):
@@ -281,6 +320,8 @@ class LocalData:
             f"all sha256 match")
 
 
+# Picks where to put the data on the VM: the normal disk if it has room, else the RAM disk
+# (/dev/shm), else stops with an error.
 def choose_local_data(arg: str, need: int, runs_dir: Path) -> Path:
     if arg != "auto":
         return Path(arg)
@@ -313,6 +354,9 @@ except Exception as _e:  # never stop training over the cache
 '''
 
 
+# Turns on the XLA compile cache for train.py without changing train.py (through a small
+# usercustomize.py that Python loads at start-up). Later stages and restarts then compile
+# faster.
 def xla_cache_env(env: dict, cache: Path) -> dict:
     boot = cache.parent / (cache.name + "_boot")
     boot.mkdir(parents=True, exist_ok=True)
@@ -326,6 +370,7 @@ def xla_cache_env(env: dict, cache: Path) -> dict:
 # ---------------------------------------------------------------- Drive checkpoints
 
 
+# Checkpoints on Drive that are complete (their .json checksum file exists), oldest first.
 def drive_ckpts(drive_run: Path) -> list[tuple[int, dict]]:
     """Committed checkpoints on Drive (the .json is written after the .pt is complete)."""
     out = []
@@ -339,6 +384,8 @@ def drive_ckpts(drive_run: Path) -> list[tuple[int, dict]]:
     return sorted(out, key=lambda t: t[0])
 
 
+# At the start of a session: copies the newest good checkpoint from Drive to the VM (skips a
+# damaged one), plus the log and any final weights.
 def restore(local_run: Path, drive_run: Path) -> None:
     (local_run / "ckpt").mkdir(parents=True, exist_ok=True)
     have = local_step(local_run) if local_ckpts(local_run) else -1
@@ -361,7 +408,10 @@ def restore(local_run: Path, drive_run: Path) -> None:
             shutil.copyfile(drive_run / name, local_run / name)
 
 
+# Background helper that copies new checkpoints, final weights and the log to Drive, removes old
+# checkpoints there, and notices a STOP file.
 class DriveSync:
+    # Sets up the helper (does not start it yet).
     def __init__(self, local_run: Path, drive_run: Path, keep: int, milestone_every: int, interval: float):
         self.local, self.drive = local_run, drive_run
         self.keep, self.milestone, self.interval = keep, milestone_every, interval
@@ -372,15 +422,19 @@ class DriveSync:
         self.t = threading.Thread(target=self._run, daemon=True)
         (drive_run / "ckpt").mkdir(parents=True, exist_ok=True)
 
+    # Starts the background thread.
     def start(self) -> "DriveSync":
         self.t.start()
         return self
 
+    # Stops the background thread and does one last sync.
     def close(self) -> None:
         self._evt.set()
         self.t.join(timeout=3600)
         self.sync_once()  # final pass
 
+    # The background loop: sync, wait, repeat. Problems are printed, and it tries again next
+    # time.
     def _run(self) -> None:
         while not self._evt.wait(self.interval):
             try:
@@ -388,6 +442,8 @@ class DriveSync:
             except Exception as e:  # keep training; try again next time
                 say(f"Drive sync problem (will retry): {e!r}")
 
+    # Copies one file to Drive and writes its .json (size, checksum, time) last, so the .json
+    # marks the copy as complete.
     def _upload(self, src: Path, name: str, step: int | None) -> None:
         t0 = time.time()
         folder = self.drive / "ckpt" if step is not None else self.drive
@@ -401,6 +457,8 @@ class DriveSync:
         write_json(folder / (Path(name).stem + ".json"), info)  # written last = "complete"
         say(f"saved {name} to Drive ({info['size'] / GB:.2f} GB, {time.time() - t0:.0f} s)")
 
+    # One sync round: upload the newest checkpoint (and milestones), prune old ones, upload
+    # final weights and the log, and check for a STOP file.
     def sync_once(self) -> None:
         with self._lock:
             on_drive = {s for s, _ in drive_ckpts(self.drive)}
@@ -425,6 +483,8 @@ class DriveSync:
             if (self.drive / "STOP").exists():
                 self.stop_requested = True
 
+    # Deletes old checkpoints on Drive, keeping the newest few and the milestones, plus
+    # leftovers of interrupted uploads.
     def _prune(self) -> None:
         cks = drive_ckpts(self.drive)
         if not cks:
@@ -446,6 +506,8 @@ class DriveSync:
 # ---------------------------------------------------------------- main
 
 
+# Reads the wrapper's own options; everything after "--" is passed on to train.py. Refuses
+# train.py options that the wrapper must control itself.
 def parse_args(argv=None):
     argv = list(sys.argv[1:] if argv is None else argv)
     passthrough = []
@@ -491,6 +553,9 @@ def parse_args(argv=None):
     return a
 
 
+# The whole session: check the manifest and the plan (and lock it in plan.json), restore from
+# Drive, then for each stage copy its data and run train.py up to the stage end, while syncing
+# to Drive; stop cleanly on session timeout, STOP file or interrupt.
 def main(argv=None) -> int:
     a = parse_args(argv)
     drive = Path(a.drive_root)
@@ -565,6 +630,8 @@ def main(argv=None) -> int:
     sync = DriveSync(local_run, drive_run, a.drive_keep, a.drive_milestone_every, a.sync_interval).start()
     state = {"child": None, "stopping": False}
 
+    # Asks train.py to stop cleanly (it saves a checkpoint at the end of the step); a second
+    # request kills it at once.
     def request_stop(reason: str) -> None:
         ch = state["child"]
         if state["stopping"]:
@@ -581,6 +648,7 @@ def main(argv=None) -> int:
                 say("Windows: stopping train.py at once (resumes from the last checkpoint)")
                 ch.terminate()
 
+    # Turns Ctrl+C / a stop signal into a clean-stop request.
     def on_signal(signum, frame):
         request_stop("interrupt")
 

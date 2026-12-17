@@ -1,3 +1,8 @@
+# ----------------------------------------------------------------------------------------------
+# File: tools/test_normalize.py
+# Test of the text normalization (normalize.py) on many small examples.
+# How to run: python tools\test_normalize.py  (prints OK)
+# ----------------------------------------------------------------------------------------------
 """Checks for edgellm_data.normalize. Run from the repo root:
 
     python tools\\test_normalize.py
@@ -14,6 +19,8 @@ from edgellm_data import normalize as nm  # noqa: E402
 from edgellm_data.normalize import normalize  # noqa: E402
 
 
+# Test helper: prints "ok <name>" if `got` equals `want`, otherwise stops the test with FAIL and
+# shows both.
 def check(name, got, want):
     if got != want:
         raise SystemExit(f"FAIL {name}\n  got : {got!r}\n  want: {want!r}")

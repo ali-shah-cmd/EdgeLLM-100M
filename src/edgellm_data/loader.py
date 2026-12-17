@@ -1,3 +1,10 @@
+# ----------------------------------------------------------------------------------------------
+# File: src/edgellm_data/loader.py
+# What it is for: reads the built token files and serves training batches and held-out
+# (validation) batches. Batch N of a stage is always the same batch, so training can stop and
+# resume exactly.
+# Used by: tools/train.py, tools/check_build.py, colab/colab_train.py.
+# ----------------------------------------------------------------------------------------------
 """Training data loader: reads the token files written by tools/build_data.py.
 
     <root>/build/train/<stage>/<source>.bin   uint16 tokens, documents end with 0
@@ -36,11 +43,15 @@ from . import config as C
 EOT = 0
 
 
+# Paths of the training files of one stage, one per source:
+# <root>/build/train/<stage>/<source>.bin.
 def stage_files(root: str | Path, stage: str) -> dict[str, Path]:
     d = Path(root) / "build" / "train" / stage
     return {s.name: d / f"{s.name}.bin" for s in C.SOURCES if s.share[C.stage_index(stage)] > 0}
 
 
+# How many training rows of a stage come from each source, following the shares exactly (the
+# counts add up to the stage's total).
 def rows_per_source(stage: str, total: int | None = None) -> dict[str, int]:
     """Rows of the stage per source, summing exactly to the stage's rows (or to `total`)."""
     st = C.STAGES[stage]
@@ -54,6 +65,8 @@ def rows_per_source(stage: str, total: int | None = None) -> dict[str, int]:
     return rows
 
 
+# Turns a global training step into (stage, step inside that stage), using the full planned
+# stage lengths.
 def stage_of_step(step: int) -> tuple[str, int]:
     """Global optimizer step -> (stage name, step inside that stage)."""
     for name in C.STAGE_ORDER:
@@ -64,6 +77,8 @@ def stage_of_step(step: int) -> tuple[str, int]:
     raise IndexError("step is past the end of the run")
 
 
+# Position numbers that restart at 0 after every end-of-document token. Only needed if attention
+# were blocked between documents (it is not, now).
 def doc_positions(x: np.ndarray) -> np.ndarray:
     """Position ids that restart at 0 after every <|endoftext|> (per row)."""
     x = np.atleast_2d(x)
@@ -78,7 +93,11 @@ def doc_positions(x: np.ndarray) -> np.ndarray:
     return pos
 
 
+# Serves the batches of one training stage. It decides once, from a fixed seed, which source
+# each row comes from and which part of the file it reads.
 class StageLoader:
+    # Opens the stage's files, checks they hold enough tokens, and builds the fixed row plan
+    # (source order and window order) for the whole stage.
     def __init__(self, root: str | Path, stage: str, seed: int = 1234, check: bool = True,
                  steps: int | None = None, batch_tokens: int | None = None):
         """steps: serve only the first `steps` steps' worth of rows (tests, smoke runs).
@@ -124,9 +143,12 @@ class StageLoader:
             n_win = len(self.data[name]) // (self.seq_len + 1) if name in self.data else self.rows[name]
             self.window_order[name] = rng.permutation(n_win)[: self.rows[name]].astype(np.int32)
 
+    # Number of steps in this stage.
     def __len__(self) -> int:
         return self.steps
 
+    # Returns the inputs and targets of one step (targets are the inputs shifted by one token).
+    # With several devices, each gets its own share of the rows.
     def batch(self, step: int, rank: int = 0, world: int = 1) -> tuple[np.ndarray, np.ndarray]:
         """(x, y), each [batch_rows / world, seq_len] int64, for step 0 .. steps-1 of this
         stage. With several devices, device `rank` of `world` gets rows rank, rank+world, ...
@@ -146,13 +168,17 @@ class StageLoader:
                 out[j // world] = self.data[name][w * L:(w + 1) * L]
         return out[:, :-1], out[:, 1:]
 
+    # Which source each row of a step comes from (for checks and reports).
     def sources_of_batch(self, step: int) -> list[str]:
         return [self.names[i] for i in self.labels[step * self.batch_rows:(step + 1) * self.batch_rows]]
 
 
+# Serves the held-out (validation) data: the same fixed rows of every source each time, so
+# validation losses are comparable over the whole run.
 class HeldoutLoader:
     """Fixed validation rows per source from <root>/build/heldout/<source>.bin."""
 
+    # Opens each source's held-out file and works out how many full rows to use.
     def __init__(self, root: str | Path, seq_len: int, tokens_per_source: int = 2_000_000):
         self.seq_len = seq_len
         self.data = {}
@@ -166,6 +192,7 @@ class HeldoutLoader:
                 if n_rows:
                     self.data[s.name] = (m, n_rows)
 
+    # Yields the held-out rows of one source in batches of (inputs, targets).
     def batches(self, source: str, batch_rows: int):
         m, n_rows = self.data[source]
         L = self.seq_len + 1

@@ -1,3 +1,9 @@
+# ----------------------------------------------------------------------------------------------
+# File: src/edgellm_data/normalize.py
+# What it is for: the general text clean-up that every document gets (fixing broken characters,
+# odd spaces, quotes, blank lines, and removing special-token strings).
+# Used by: filters.clean() (training data) and build_decontam.py (benchmark text).
+# ----------------------------------------------------------------------------------------------
 """Generic text normalization applied to every document before filtering.
 
 Only safe, source-independent fixes live here. Source-specific cleaning
@@ -82,6 +88,10 @@ _MULTI_SPACE = re.compile(r"[ ]{2,}")
 _MANY_NEWLINES = re.compile(r"\n{3,}")
 
 
+# Cleans one text. Fixes garbled characters, unifies Unicode and line endings, deletes
+# invisible/control characters and any special-token strings like <|endoftext|>. For prose (not
+# code) it also straightens quotes, unifies spaces and allows at most one blank line in a row.
+# Returns the cleaned text.
 def normalize(text: str, kind: str = "prose", strip_html: bool = False) -> str:
     if kind not in KINDS:
         raise ValueError(f"Kind must be one of {KINDS}, got {kind!r}")

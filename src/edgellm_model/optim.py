@@ -1,3 +1,10 @@
+# ----------------------------------------------------------------------------------------------
+# File: src/edgellm_model/optim.py
+# What it is for: how the model learns: the two optimizers (Muon for the big matrices, AdamW for
+# everything else), the learning-rate schedule (warmup, constant, decay) and the EMA (a smoothed
+# copy of the weights).
+# Used by: tools/train.py.
+# ----------------------------------------------------------------------------------------------
 """Optimizers, learning-rate schedule and EMA for EdgeLLM (values from config.py).
 
 Muon (the 144 q/k/v/o/up/down matrices):
@@ -21,6 +28,8 @@ import torch
 from edgellm_data import config as C
 
 
+# Makes a matrix approximately orthogonal with a few fast matrix multiplications. This is the
+# core trick of the Muon optimizer.
 def newton_schulz(G: torch.Tensor, steps: int = C.MUON_NS_STEPS, dtype=torch.bfloat16) -> torch.Tensor:
     """Approximately orthogonalize G (quintic Newton-Schulz, Keller Jordan's coefficients)."""
     a, b, c = 3.4445, -4.7750, 2.0315
@@ -38,7 +47,10 @@ def newton_schulz(G: torch.Tensor, steps: int = C.MUON_NS_STEPS, dtype=torch.bfl
     return X
 
 
+# The Muon optimizer: momentum, then orthogonalize the update with newton_schulz(), scale it and
+# apply it. Used only for the 144 attention and feed-forward matrices.
 class Muon(torch.optim.Optimizer):
+    # Stores the settings (learning rate, momentum, weight decay, ...).
     def __init__(self, params, lr: float, momentum: float = C.MUON_MOMENTUM, weight_decay: float = 0.0,
                  ns_steps: int = C.MUON_NS_STEPS, update_scale: float = C.MUON_UPDATE_SCALE,
                  ns_dtype=torch.bfloat16):
@@ -47,6 +59,7 @@ class Muon(torch.optim.Optimizer):
         super().__init__(params, defaults)
         self.ns_dtype = ns_dtype
 
+    # Updates every matrix once, using its gradient and momentum.
     @torch.no_grad()
     def step(self):
         for group in self.param_groups:
@@ -68,6 +81,9 @@ class Muon(torch.optim.Optimizer):
                 p.add_(u, alpha=-lr)
 
 
+# Splits the model's parameters into groups and creates the two optimizers: Muon for the 144
+# matrices; AdamW for the rest (with weight decay on matrices, none on norms/gates, and 2x
+# learning rate for the PLE table). Returns (muon, adamw, parameter counts).
 def build_optimizers(model, lr: float = None, ns_dtype=torch.bfloat16):
     """Returns (muon, adamw). Group lr values are the peak; the schedule multiplies them."""
     from .model import muon_param_names
@@ -104,9 +120,12 @@ def build_optimizers(model, lr: float = None, ns_dtype=torch.bfloat16):
     return muon, adamw, counts
 
 
+# The learning-rate plan over the run (WSD): warm up, stay constant, then decay to 0 over the
+# last 10B tokens.
 class Schedule:
     """WSD learning-rate factor for a global step (0-based)."""
 
+    # Works out where warmup ends and where the decay starts.
     def __init__(self, total_steps: int, warmup: int = C.WARMUP_STEPS,
                  decay_steps: int | None = None, min_frac: float = C.LR_MIN_FRACTION):
         self.total = total_steps
@@ -115,6 +134,8 @@ class Schedule:
         self.decay_start = total_steps - self.decay
         self.min_frac = min_frac
 
+    # The learning-rate factor (0 to 1) for a given step; it is multiplied by the peak learning
+    # rate.
     def __call__(self, step: int) -> float:
         if step < self.warmup:
             return (step + 1) / self.warmup
@@ -123,36 +144,45 @@ class Schedule:
         t = (step - self.decay_start + 1) / self.decay
         return 1.0 - (1.0 - self.min_frac) * min(1.0, t)
 
+    # True once the run has reached the final decay phase.
     def in_decay(self, step: int) -> bool:
         return step >= self.decay_start
 
 
+# Sets the learning rate of every optimizer group to peak x factor.
 def set_lr(optimizers, factor: float) -> None:
     for opt in optimizers:
         for g in opt.param_groups:
             g["lr"] = g["peak_lr"] * factor
 
 
+# Keeps a slowly moving average of the model weights (in 32-bit floats). At the end it is
+# usually a bit better than the raw weights. Only active during the decay.
 class EMA:
     """Exponential moving average of the weights (kept in fp32, on the same device)."""
 
+    # Starts the average as a copy of the current weights.
     def __init__(self, model, decay: float = C.EMA_DECAY):
         self.decay = decay
         self.shadow = {n: p.detach().clone().float() for n, p in model.named_parameters()}
 
+    # Moves the average a little towards the current weights (decay 0.999).
     @torch.no_grad()
     def update(self, model) -> None:
         for n, p in model.named_parameters():
             self.shadow[n].mul_(self.decay).add_(p.detach().float(), alpha=1 - self.decay)
 
+    # The average, ready to be saved in a checkpoint.
     def state_dict(self) -> dict:
         return {"decay": self.decay, "shadow": self.shadow}
 
+    # Restores the average from a checkpoint.
     def load_state_dict(self, d: dict) -> None:
         self.decay = d["decay"]
         for n, t in d["shadow"].items():
             self.shadow[n].copy_(t)
 
+    # Copies the averaged weights into the model (used at the end to save final_ema.pt).
     @torch.no_grad()
     def copy_to(self, model) -> None:
         for n, p in model.named_parameters():

@@ -1,3 +1,10 @@
+# ----------------------------------------------------------------------------------------------
+# File: tools/test_build.py
+# Test of the data build core (build.py) and benchmark removal (decontam.py): routing, held-out,
+# duplicates, decontamination, crash/resume. Uses fake data and a fake tokenizer, so it needs no
+# network or real files.
+# How to run: python tools\test_build.py  (prints OK)
+# ----------------------------------------------------------------------------------------------
 """Checks for edgellm_data.build and edgellm_data.decontam. Run from the repo root:
 
     python tools\\test_build.py
@@ -23,25 +30,33 @@ from edgellm_data.normalize import normalize  # noqa: E402
 SRC = {s.name: s for s in C.SOURCES}
 
 
+# Test helper: prints "ok <name>" if the condition holds, otherwise stops the test with FAIL and
+# the details.
 def check(name, ok, detail=""):
     if not ok:
         raise SystemExit(f"FAIL {name} {detail}")
     print(f"ok   {name}")
 
 
+# Fake tokenizer output: just holds a list of token ids (like the real tokenizer's .ids).
 class Enc:
+    # Stores the token ids.
     def __init__(self, ids):
         self.ids = ids
 
 
+# Fake tokenizer for tests: one token per 4 characters, so tests need no tokenizer file.
 class FakeTok:
     """One token per 4 characters; ids 4..1003 (0..3 are the special tokens)."""
 
+    # Turns each text into fake token ids (4 characters -> 1 id).
     def encode_batch(self, texts, add_special_tokens=False):
         return [Enc([4 + (hash(t[i:i + 4]) % 1000) for i in range(0, len(t), 4)]) for t in texts]
 
 
+# Fake language model for tests: says every text is English.
 class FakeLID:
+    # Always returns 1.0 (English).
     def english_score(self, text):
         return 1.0
 
@@ -50,6 +65,7 @@ rng = random.Random(0)
 VOCAB = "the of and to in is was for on that with as by at from his her it are were be this an which".split()
 
 
+# Makes unique English-like test text of about the given number of fake tokens.
 def text_tokens(n_tokens):
     """Unique English-like text of about n_tokens fake tokens (4 chars each)."""
     out, size = [], 0

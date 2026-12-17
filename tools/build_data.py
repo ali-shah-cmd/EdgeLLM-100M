@@ -1,3 +1,12 @@
+# ----------------------------------------------------------------------------------------------
+# File: tools/build_data.py
+# What it is for: the command that BUILDS the training data. For each source it streams (or
+# downloads) the Hugging Face dataset file by file, runs every document through the filters, and
+# writes the token files (src/edgellm_data/build.py does the per-document work). Can be stopped
+# at any time; the same command resumes.
+# How to run: see the docstring below (e.g. python tools\build_data.py --lid-model
+# model\language-id\lid.176.bin).
+# ----------------------------------------------------------------------------------------------
 """Build the training data: stream, filter, dedup, decontaminate, tokenize, write.
 
 See src/edgellm_data/build.py for what happens to each document. Output goes
@@ -45,10 +54,13 @@ os.environ.setdefault("HF_HOME", str(Path(C.DATA_ROOT) / "hf_cache"))
 SRC = {s.name: s for s in C.SOURCES}
 
 
+# The datasets (readers) that feed one source, e.g. pd_books -> [pd_books_filtered, loc].
 def source_readers(source: str) -> list[str]:
     return [n for n, r in R.READERS.items() if r.feeds == source and r.counts]
 
 
+# The sources to build, in order (gutenberg first, then the config order), or only the ones
+# given with --only. Stops on an unknown name.
 def ordered_sources(only: list[str] | None) -> list[str]:
     names = [s for s in B.SOURCE_ORDER] + [s.name for s in C.SOURCES if s.name not in B.SOURCE_ORDER]
     if only:
@@ -66,6 +78,7 @@ LOCKS: list[Path] = []
 POOL = None  # worker processes: cleaning, fastText, tokenizing, hashing, decontamination
 
 
+# Deletes the lock files this run created (runs automatically when the program ends).
 def release_locks() -> None:
     for p in LOCKS:
         try:
@@ -74,6 +87,8 @@ def release_locks() -> None:
             pass
 
 
+# Creates a lock file for a duplicate-check group, so two terminals can never build the same
+# group at once. --force removes a lock left behind by a crash.
 def take_lock(root: Path, group: str, force: bool) -> None:
     d = root / "build" / "state"
     d.mkdir(parents=True, exist_ok=True)
@@ -94,6 +109,7 @@ def take_lock(root: Path, group: str, force: bool) -> None:
 # ---------------------------------------------------------------- streaming
 
 
+# Opens a Hugging Face dataset in streaming mode, trying its configs in order until one works.
 def open_dataset(rd: R.Reader):
     from datasets import load_dataset
 
@@ -119,6 +135,8 @@ def open_dataset(rd: R.Reader):
 # unchanged.
 
 
+# Splits an hf://datasets/... file address into (repository, revision, file path), for
+# downloading the file.
 def parse_hf_url(url: str) -> tuple[str, str | None, str]:
     """hf://datasets/owner/name@revision/path -> (owner/name, revision or None, path)."""
     from urllib.parse import unquote
@@ -132,6 +150,8 @@ def parse_hf_url(url: str) -> tuple[str, str | None, str]:
     return f"{owner}/{name}", (unquote(rev) if rev else None), path
 
 
+# The list of data files of a dataset, in the same order as the streaming shards (needed for
+# --download).
 def dataset_files(rd: R.Reader, cfg) -> list[str]:
     """The train files of a dataset config, in the order streaming uses for its shards."""
     from datasets import load_dataset_builder
@@ -139,6 +159,7 @@ def dataset_files(rd: R.Reader, cfg) -> list[str]:
     return [str(f) for f in load_dataset_builder(rd.repo, cfg).config.data_files["train"]]
 
 
+# Reads rows from a downloaded parquet file one by one, and closes the file at the end.
 def iter_parquet(path: str):
     import pyarrow.parquet as pq
 
@@ -152,6 +173,8 @@ def iter_parquet(path: str):
             close()
 
 
+# Downloads whole dataset files ahead of time in background threads (--download mode), and
+# deletes each file once it has been processed.
 class FilePrefetcher:
     """Fetches files ahead of use on background threads.
     fetch(k) -> local path; todo: shard ids in processing order.
@@ -159,6 +182,7 @@ class FilePrefetcher:
     batch: if > 0, instead download `batch` files together, process them with no
     download running, then download the next `batch` (gentler on the drive)."""
 
+    # Sets up the background downloader for the list of files to process.
     def __init__(self, fetch, todo: list, ahead: int, batch: int = 0):
         from concurrent.futures import ThreadPoolExecutor
 
@@ -167,6 +191,8 @@ class FilePrefetcher:
         self.fut: dict = {}
         self.released: set = set()  # files already processed and deleted: never fetch again
 
+    # Returns the local path of file number i, starting the next downloads as needed and waiting
+    # until this one is ready.
     def get(self, i: int) -> str:
         """Local path of todo[i]; starts downloads per the mode (see class doc)."""
         if self.batch:
@@ -179,12 +205,14 @@ class FilePrefetcher:
                 self.fut[k] = self.ex.submit(self.fetch, k)
         return self.fut[self.todo[i]].result()
 
+    # Forgets a failed download, so it is downloaded again on the next try.
     def failed(self, k) -> None:
         """Forget a download that raised, so the next get() downloads it again."""
         f = self.fut.get(k)
         if f is not None and f.done() and f.exception() is not None:
             self.fut.pop(k)
 
+    # Deletes the local copy of a file that has been fully processed and saved.
     def release(self, k) -> None:
         """Delete the local file of a committed shard."""
         self.released.add(k)
@@ -192,6 +220,7 @@ class FilePrefetcher:
         if f is not None and f.done() and f.exception() is None:
             _remove(f.result())
 
+    # Stops all downloads and deletes every local file.
     def close(self) -> None:
         """Stop: cancel queued downloads, wait for running ones, delete every local file."""
         self.ex.shutdown(wait=True, cancel_futures=True)
@@ -201,6 +230,7 @@ class FilePrefetcher:
         self.fut.clear()
 
 
+# Deletes a file, ignoring errors (e.g. already gone).
 def _remove(path: str) -> None:
     try:
         os.remove(path)
@@ -208,10 +238,14 @@ def _remove(path: str) -> None:
         pass
 
 
+# Formats a token count in billions, e.g. 1.234B.
 def fmt_b(x: float) -> str:
     return f"{x / C.B:.3f}B"
 
 
+# Builds from one dataset (reader): works out what it still has to write, opens the dataset, and
+# processes its files in a fixed random order, skipping files already done. After each file the
+# progress is saved; a failed file is rolled back and retried (Ctrl+C rolls back and stops).
 def run_reader(name: str, store: B.Store, a, tok, lid, decon) -> None:
     rd = R.READERS[name]
     src = SRC[rd.feeds]
@@ -244,6 +278,7 @@ def run_reader(name: str, store: B.Store, a, tok, lid, decon) -> None:
             raise SystemExit(f"{name}: {len(files)} files but {n} streaming shards; run without --download")
         dl_dir = Path(a.download_dir or Path(a.root) / "download_tmp") / name
 
+        # Downloads one dataset file from Hugging Face (used in --download mode).
         def fetch(k):
             from huggingface_hub import hf_hub_download
 
@@ -332,6 +367,8 @@ def run_reader(name: str, store: B.Store, a, tok, lid, decon) -> None:
     print(f"  {name}: all {n} shards read")
 
 
+# Builds one source: runs all its readers; if a reader ran out of data, the others are reopened
+# to fill the gap (up to 3 passes). Marks the source finished, or reports what is still short.
 def run_source(source: str, a, tok, lid, decon) -> None:
     root = Path(a.root)
     store = B.Store(root, source)
@@ -370,6 +407,8 @@ def run_source(source: str, a, tok, lid, decon) -> None:
 # ---------------------------------------------------------------- status
 
 
+# Prints the progress of every source (needed vs written, per stage) from the saved state files.
+# No network needed (--status).
 def status(a) -> None:
     import json
 
@@ -400,6 +439,8 @@ def status(a) -> None:
 # ---------------------------------------------------------------- main
 
 
+# Reads the options, loads the tokenizer, fastText model and benchmark set, starts worker
+# processes, takes the locks, and builds the chosen sources.
 def main() -> None:
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
     ap = argparse.ArgumentParser()

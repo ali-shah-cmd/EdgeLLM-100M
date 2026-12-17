@@ -1,3 +1,10 @@
+# ----------------------------------------------------------------------------------------------
+# File: tools/lid_diagnose.py
+# What it is for: a check made before the build: tries the language rules and the source
+# cleaners on real rows and shows what they drop, with examples, so the rules could be tuned.
+# Output: lid_diagnose_report.txt.
+# How to run: see the docstring below (needs network and the fastText model).
+# ----------------------------------------------------------------------------------------------
 """Check the language rule and the new cleaners on real rows before the build.
 
 For each reader it streams a sample, runs filters.prepare() (cleaning and the
@@ -34,11 +41,14 @@ DEFAULT = ["gutenberg", "pd_books_filtered", "loc", "doab", "pressbooks", "libre
 lines: list[str] = []
 
 
+# Prints a line and also keeps it for the report file.
 def emit(s: str = "") -> None:
     print(s)
     lines.append(s)
 
 
+# The OLD fastText rule (average English probability of 3 slices, without removing math), kept
+# only to compare with the new rule.
 def old_rule(lid: F.LanguageID, text: str) -> float:
     n = len(text)
     if n <= 3000:
@@ -55,15 +65,19 @@ def old_rule(lid: F.LanguageID, text: str) -> float:
     return sum(scores) / len(scores) if scores else 0.0
 
 
+# The first characters of a text, for showing examples.
 def snip(text: str, n: int = 240) -> str:
     return repr(text[:n])
 
 
+# Characters from the middle of a text, for showing examples.
 def mid_snip(text: str, n: int = 240) -> str:
     m = len(text) // 2
     return repr(text[max(0, m - n // 2): m + n // 2])
 
 
+# For one dataset: streams a sample, cleans it, counts drop reasons, compares the old and new
+# language rules with examples where they disagree, and shows before/after cleaning snippets.
 def diagnose(name: str, a, lid) -> None:
     rd = R.READERS[name]
     src = SC.CONFIG_SRC[rd.feeds]
@@ -141,6 +155,8 @@ def diagnose(name: str, a, lid) -> None:
         emit(f"  upper-case share > {CL.ALL_CAPS_MAX_SHARE}: {sum(u > CL.ALL_CAPS_MAX_SHARE for u in uppers)} of {len(uppers)}")
 
 
+# Reads the options, loads the fastText model and runs diagnose() for each chosen dataset, then
+# saves the report.
 def main() -> None:
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
     ap = argparse.ArgumentParser()

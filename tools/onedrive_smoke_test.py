@@ -1,3 +1,9 @@
+# ----------------------------------------------------------------------------------------------
+# File: tools/onedrive_smoke_test.py
+# OLD EXPERIMENT, not used any more (the project uses Google Drive + rclone).
+# What it was for: measured the real upload and download speed of the OneDrive desktop app.
+# Windows only.
+# ----------------------------------------------------------------------------------------------
 
 # """Smoke test for OneDrive desktop sync.
 
@@ -161,6 +167,7 @@ CHUNK = 1024 * 1024
 FULL_DATASET_GB = 200
 
 
+# Computes the SHA-256 checksum of a file (to check the copy is identical).
 def sha256(path: Path) -> str:
     h = hashlib.sha256()
     with open(path, "rb") as f:
@@ -169,12 +176,15 @@ def sha256(path: Path) -> str:
     return h.hexdigest()
 
 
+# Writes a file of random bytes of the given size in MB.
 def make_random_file(path: Path, size_mb: int) -> None:
     with open(path, "wb") as f:
         for _ in range(size_mb):
             f.write(os.urandom(CHUNK))
 
 
+# Waits until you press Enter (after OneDrive says it is done) and returns how many seconds that
+# took.
 def wait_for_confirmation(message: str) -> float:
     print()
     start = time.perf_counter()
@@ -182,6 +192,8 @@ def wait_for_confirmation(message: str) -> float:
     return time.perf_counter() - start
 
 
+# Copies a random file into OneDrive and times the upload, then reads it back to time the
+# download, and checks the checksum.
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--remote", required=True, help="OneDrive synced folder")

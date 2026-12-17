@@ -1,3 +1,10 @@
+# ----------------------------------------------------------------------------------------------
+# File: tools/test_train.py
+# End-to-end test of tools/train.py on the CPU with a tiny model and fake data: trains a short
+# 3-stage run, then trains again with a stop and resume, and checks both end with exactly the
+# same weights.
+# How to run: python tools\test_train.py  (needs torch; prints OK)
+# ----------------------------------------------------------------------------------------------
 """End-to-end check of tools/train.py on the CPU with a tiny model and fake data.
 
     python tools\\test_train.py
@@ -26,6 +33,8 @@ from edgellm_data import config as C  # noqa: E402
 from edgellm_data import loader as LD  # noqa: E402
 
 
+# Test helper: prints "ok <name>" if the condition holds, otherwise stops the test with FAIL and
+# the details.
 def check(name, ok, detail=""):
     if not ok:
         raise SystemExit(f"FAIL {name} {detail}")
@@ -37,6 +46,8 @@ BATCH_TOKENS = 16_384
 VOCAB = 512  # tiny model
 
 
+# Writes small fake token files for all sources and stages (plus held-out files) in a temporary
+# folder.
 def make_data(root: Path) -> None:
     rng = np.random.default_rng(0)
     for stage, steps in STAGE_STEPS.items():
@@ -54,6 +65,7 @@ def make_data(root: Path) -> None:
         rng.integers(4, VOCAB, 40_000, dtype=np.uint16).tofile(d / f"{s.name}.bin")
 
 
+# The command-line options for train.py in this test (CPU, tiny model, short stages).
 def args(out, root, *extra):
     return ["--device", "cpu", "--tiny", "--out", str(out), "--data-root", str(root),
             "--stage-steps", ",".join(f"{k}={v}" for k, v in STAGE_STEPS.items()),

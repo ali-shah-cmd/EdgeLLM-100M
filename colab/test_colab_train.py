@@ -1,3 +1,11 @@
+# ----------------------------------------------------------------------------------------------
+# File: colab/test_colab_train.py
+# Test of colab_train.py without a TPU: a temporary folder plays Google Drive. Checks stage
+# switching, checkpoint upload and pruning, resume in a fresh "session", skipping a damaged
+# checkpoint, STOP file and Ctrl+C, the plan lock and --s1-steps max. With --real it also runs
+# the real train.py (tiny model) and checks exact resume.
+# How to run: python colab\test_colab_train.py  (or --real; prints OK)
+# ----------------------------------------------------------------------------------------------
 """Tests for colab_train.py (Drive restore / sync / stage switching), no TPU needed.
 
     python colab/test_colab_train.py          # fast: a stand-in trainer (no torch needed)
@@ -47,6 +55,9 @@ REAL_SPEC = "s1=3,s2=2,s3=2"
 # ---------------------------------------------------------------- stand-in trainer
 
 
+# A stand-in for train.py (fast, no torch): pretends to train, writes fake checkpoints with the
+# data fingerprint, and refuses to resume if the data changed, like the real one. colab_train.py
+# starts it during the fast tests.
 def fake_train(argv) -> int:
     import argparse
 
@@ -85,6 +96,7 @@ def fake_train(argv) -> int:
     checked = set()
     log = open(out / "log.jsonl", "a", encoding="utf-8")
 
+    # Writes one fake checkpoint safely (temporary name, then rename).
     def save(s):
         body = json.dumps({"step": s, "data": fp}).encode() + b"\n" + os.urandom(50_000)
         p = out / "ckpt" / f"step_{s:07d}.pt"
@@ -120,12 +132,15 @@ def fake_train(argv) -> int:
 # ---------------------------------------------------------------- helpers
 
 
+# Test helper: prints "ok <name>" if the condition holds, otherwise stops the test with FAIL and
+# the details.
 def check(name, ok, detail=""):
     if not ok:
         raise SystemExit(f"FAIL {name} {detail}")
     print(f"ok   {name}", flush=True)
 
 
+# Writes fake data files and a manifest into the fake Drive folder.
 def make_data(root: Path, spec: str, real: bool) -> None:
     import manifest as M
 
@@ -151,6 +166,7 @@ def make_data(root: Path, spec: str, real: bool) -> None:
     M.make(root, root / "manifest.json", workers=2, min_age_min=0, meta={"stage_steps": spec}, quiet=True)
 
 
+# Runs colab_train.py as a separate process on the fake Drive and returns (exit code, output).
 def run(tmp: Path, run_name: str, *extra, train_args=(), real=False, wait=True, quiet=True):
     cmd = [sys.executable, str(HERE / "colab_train.py"), "--drive-root", str(tmp / "drive"),
            "--run", run_name, "--local-data", str(tmp / "local_data"), "--local-runs", str(tmp / "runs"),
@@ -168,6 +184,7 @@ def run(tmp: Path, run_name: str, *extra, train_args=(), real=False, wait=True, 
     return p.returncode, out
 
 
+# Steps of the complete checkpoints on the fake Drive.
 def drive_steps(tmp: Path, run_name: str) -> list[int]:
     import colab_train as CT
 
@@ -177,6 +194,7 @@ def drive_steps(tmp: Path, run_name: str) -> list[int]:
 # ---------------------------------------------------------------- tests
 
 
+# Small checks of single functions (stage lengths, shortfall, --s1-steps max, refused options).
 def unit_tests() -> None:
     import colab_train as CT
 
@@ -213,6 +231,8 @@ def unit_tests() -> None:
           a.s1_steps == "max" and a.passthrough == ["--micro-tokens", "32768"])
 
 
+# Whole-session tests with the stand-in trainer: full run, resume, damaged checkpoint, STOP
+# file, Ctrl+C, plan lock.
 def fast_tests(tmp: Path) -> None:
     make_data(tmp / "drive" / "data", SPEC, real=False)
     total = 14
@@ -291,6 +311,8 @@ def fast_tests(tmp: Path) -> None:
               p.returncode == 0 and ds and 0 < ds[-1] < total and "interrupt" in out, out[-3000:])
 
 
+# Runs the real train.py (tiny model, CPU) through colab_train.py: once straight through, once
+# interrupted and resumed through the fake Drive, and checks both end with the same weights.
 def real_tests(tmp: Path) -> None:
     import torch
 

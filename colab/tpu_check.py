@@ -1,3 +1,9 @@
+# ----------------------------------------------------------------------------------------------
+# File: colab/tpu_check.py
+# What it is for: quick check (~1 min) that PyTorch/XLA can see the TPU, plus a matrix
+# multiplication speed test (600+ TFLOPS means the chip is fine) and the TPU memory.
+# Used by: notebook cell 1d. No functions: the script runs from top to bottom.
+# ----------------------------------------------------------------------------------------------
 """Quick check that PyTorch/XLA sees the TPU, plus a bf16 matmul speed test (~1 min).
 
     PJRT_DEVICE=TPU python colab/tpu_check.py

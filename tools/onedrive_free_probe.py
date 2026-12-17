@@ -1,3 +1,9 @@
+# ----------------------------------------------------------------------------------------------
+# File: tools/onedrive_free_probe.py
+# OLD EXPERIMENT, not used any more (the project uses Google Drive + rclone).
+# What it was for: tested if a script can make a OneDrive file "online-only" to free local disk
+# space, and how long that takes. Windows only.
+# ----------------------------------------------------------------------------------------------
 """Probe: can a script free a synced OneDrive file and detect that it is online-only?
 
 Writes a random file into the synced folder, marks it online-only with
@@ -23,17 +29,21 @@ RECALL_ON_OPEN = 0x00040000
 RECALL_ON_DATA_ACCESS = 0x00400000
 
 
+# True if Windows marks the file as online-only (its content is not on this computer).
 def is_online_only(path: Path) -> bool:
     # os.stat only reads metadata, so it does not download the file.
     attrs = os.stat(path).st_file_attributes
     return bool(attrs & (RECALL_ON_OPEN | RECALL_ON_DATA_ACCESS))
 
 
+# Asks OneDrive to make a file online-only (attrib +U -P).
 def free_up(path: Path) -> None:
     # +U = unpinned (may be online-only), -P = not pinned (do not keep on device).
     subprocess.run(["attrib", "+U", "-P", str(path)], check=True)
 
 
+# Writes a random test file into the OneDrive folder, frees it, waits until it is online-only,
+# and prints how long it took and how much disk space came back.
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--remote", required=True, help="OneDrive synced folder")

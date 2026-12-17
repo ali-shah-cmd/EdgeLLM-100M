@@ -1,3 +1,10 @@
+# ----------------------------------------------------------------------------------------------
+# File: tools/test_model.py
+# Test of the model and optimizers: the full model has exactly 99,344,088 parameters, shapes and
+# loss are right, local attention matches a simple reference, the optimizer groups and schedule
+# are right, and a tiny model can learn.
+# How to run: python tools\test_model.py  (needs torch; prints OK)
+# ----------------------------------------------------------------------------------------------
 """Checks for the EdgeLLM model and optimizers. Run from the repo root (CPU is enough):
 
     pip install torch            (any recent version; CPU build is fine)
@@ -18,6 +25,8 @@ from edgellm_model import optim as O  # noqa: E402
 from edgellm_model.model import EdgeLLM, ModelConfig, local_attention, muon_param_names  # noqa: E402
 
 
+# Test helper: prints "ok <name>" if the condition holds, otherwise stops the test with FAIL and
+# the details.
 def check(name, ok, detail=""):
     if not ok:
         raise SystemExit(f"FAIL {name} {detail}")

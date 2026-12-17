@@ -35,14 +35,15 @@ The data (185 GB) is **not** in the repo; it lives on an external SSD (`F:\edgel
    python colab\test_colab_train.py          # add --real to also run the real train.py (needs torch)
    ```
 6. **After changing anything in `src/`, `tools/` or `colab/`, rebuild `edgellm_code.zip`.** At the top level it must contain `START_HERE.md` (copied from `colab/`), plus `src/`, `tools/` and `colab/`, without `__pycache__` or `old_scripts`. Colab unzips this file from Drive.
-7. **Never commit:**
+7. **Comments:** every file starts with a plain-language header (what it is for, how it is used), and every function and class has a short `#` comment above it saying what it does. Keep them in plain English and update them when you change the code.
+8. **Never commit:**
    - secrets: `HF_TOKEN`, rclone tokens, `.env`,
    - data (`*.bin`, `build/`) or checkpoints (`*.pt`),
    - `.venv/`,
    - `model/` (the fastText model is 126 MB; GitHub's limit is 100 MB).
 
    `.gitignore` already covers all of these.
-8. **The data SSD is fragile.** It disconnects under long heavy load. Prefer read-only work on it. After a disconnect:
+9. **The data SSD is fragile.** It disconnects under long heavy load. Prefer read-only work on it. After a disconnect:
    1. reconnect it as F:,
    2. run `python tools\scan_zeros.py --tail-gb 2 --unfinished`,
    3. then re-run the same command; everything resumes.

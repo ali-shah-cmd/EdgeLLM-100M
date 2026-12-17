@@ -1,3 +1,9 @@
+# ----------------------------------------------------------------------------------------------
+# File: tools/build_decontam.py
+# What it is for: builds the set of benchmark text fingerprints (decontam.npy) that the build
+# uses to remove benchmark questions from the training data. Run once, before the build.
+# How to run: python tools\build_decontam.py
+# ----------------------------------------------------------------------------------------------
 """Build the benchmark hash set used by build_data.py to decontaminate.
 
 Downloads the evaluation splits (never train) of the benchmarks below, takes
@@ -48,6 +54,7 @@ BENCHMARKS = [
 ]
 
 
+# Collects every piece of text inside a dataset row, also from nested lists and dicts.
 def strings(x) -> list[str]:
     if isinstance(x, str):
         return [x] if x.strip() else []
@@ -58,11 +65,14 @@ def strings(x) -> list[str]:
     return []
 
 
+# All texts of one benchmark row, plus all of them joined together.
 def row_texts(row: dict) -> list[str]:
     parts = strings(row)
     return parts + [" ".join(parts)]
 
 
+# Loads one benchmark split (e.g. the test set), trying the given repository names in order
+# until one works.
 def load_split(repos, cfg, split):
     from datasets import load_dataset
 
@@ -75,6 +85,9 @@ def load_split(repos, cfg, split):
     raise RuntimeError(last)
 
 
+# Loads each benchmark's evaluation split, cleans and tokenizes the texts like training text,
+# makes the 20-token window hashes (skipping number/punctuation-only windows) and saves them to
+# <root>\decontam\decontam.npy.
 def main() -> None:
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
     ap = argparse.ArgumentParser()

@@ -1,3 +1,10 @@
+# ----------------------------------------------------------------------------------------------
+# File: tools/check_build.py
+# What it is for: checks the built data before training, the way the training loader will read
+# it: does every source file hold enough tokens for its stage? Also prints a few decoded rows so
+# you can read them.
+# How to run: python tools\check_build.py  (or --stage s1 --samples 3)
+# ----------------------------------------------------------------------------------------------
 """Check the built data before training: sizes, mixture, readable samples.
 
 For every stage it opens the training files exactly as the training loader
@@ -24,6 +31,8 @@ from edgellm_data import config as C  # noqa: E402
 from edgellm_data import loader as L  # noqa: E402
 
 
+# For each stage: opens it with the real loader, prints rows needed vs available per source
+# (SHORT if not enough), and decodes a few random rows of each stage and held-out file.
 def main() -> None:
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
     ap = argparse.ArgumentParser()

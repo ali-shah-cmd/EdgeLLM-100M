@@ -1,3 +1,10 @@
+# ----------------------------------------------------------------------------------------------
+# File: src/edgellm_data/decontam.py
+# What it is for: finds benchmark text (test questions) inside training documents, so it can be
+# removed and benchmark scores stay honest. Works on token ids: every 20-token window gets a
+# hash, and hashes are looked up in the benchmark set.
+# Used by: build.py (checking documents) and build_decontam.py (making the benchmark set).
+# ----------------------------------------------------------------------------------------------
 """Benchmark decontamination on token ids.
 
 A training document is dropped when it shares any WINDOW-token sequence
@@ -22,6 +29,8 @@ _P = np.uint64(1_000_003)
 _BITMAP_BITS = 27  # 2**27 bits = 16 MB (one copy per worker process)
 
 
+# Makes one number (hash) for every 20-token stretch of a token list. Same tokens give the same
+# number.
 def window_hashes(ids, window: int = WINDOW) -> np.ndarray:
     """64-bit polynomial hash of every `window`-long slice of ids (wraps mod 2**64)."""
     a = np.asarray(ids, dtype=np.uint64)
@@ -40,7 +49,10 @@ def window_hashes(ids, window: int = WINDOW) -> np.ndarray:
     return h
 
 
+# Holds the benchmark hashes and answers "does this document contain benchmark text, and where?"
+# quickly.
 class Decontaminator:
+    # Stores the benchmark hashes sorted, and builds a small bitmap for a fast first check.
     def __init__(self, bench_hashes: np.ndarray, bitmap_bits: int = _BITMAP_BITS):
         self.bits = bitmap_bits
         self.hashes = np.unique(np.asarray(bench_hashes, dtype=np.uint64))
@@ -49,16 +61,21 @@ class Decontaminator:
         np.bitwise_or.at(self._bitmap, (idx >> np.uint64(3)).astype(np.int64),
                          (np.uint8(1) << (idx & np.uint64(7)).astype(np.uint8)))
 
+    # Number of benchmark hashes held.
     def __len__(self) -> int:
         return len(self.hashes)
 
+    # Loads the benchmark hash set from a .npy file.
     @classmethod
     def load(cls, path: str | Path) -> "Decontaminator":
         return cls(np.load(path))
 
+    # Saves the benchmark hash set to a .npy file.
     def save(self, path: str | Path) -> None:
         np.save(path, self.hashes)
 
+    # Returns the positions in a document where a 20-token window matches benchmark text (empty
+    # if none).
     def matches(self, ids) -> np.ndarray:
         """Start positions (token index) of every window that is in a benchmark."""
         h = window_hashes(ids)
@@ -74,10 +91,13 @@ class Decontaminator:
         pos[pos == len(self.hashes)] = 0
         return where[self.hashes[pos] == cand]
 
+    # True if the document contains any benchmark text.
     def contaminated(self, ids) -> bool:
         return len(self.matches(ids)) > 0
 
 
+# Cuts the matching parts (plus 256 tokens on each side) out of a long document and returns the
+# remaining pieces that are still long enough (512+ tokens).
 def cut_matches(ids, positions, margin: int = 256, min_segment: int = 512) -> list:
     """Remove every matched window plus `margin` tokens on each side; return the
     remaining pieces that are at least min_segment tokens long."""
@@ -96,6 +116,8 @@ def cut_matches(ids, positions, margin: int = 256, min_segment: int = 512) -> li
 MIN_WORD_TOKENS = 12  # a benchmark window counts only if this many of its 20 tokens are words
 
 
+# Marks which tokens are real words (at least 2 letters). Used to skip benchmark windows made
+# only of numbers or punctuation, which match ordinary text everywhere.
 def word_token_mask(tokenizer, vocab_size: int) -> np.ndarray:
     """True for tokens that hold at least 2 letters (words, word pieces). Digits,
     punctuation and spaces are False: windows made of them ("1, 2, 3, 4, ...")
@@ -107,6 +129,8 @@ def word_token_mask(tokenizer, vocab_size: int) -> np.ndarray:
     return mask
 
 
+# Turns benchmark texts into window hashes, after cleaning and tokenizing them exactly like
+# training text.
 def benchmark_hashes(texts, tokenizer, normalize, word_mask: np.ndarray | None = None) -> np.ndarray:
     """Window hashes of benchmark strings (normalized and tokenized like training text).
     With word_mask, windows with fewer than MIN_WORD_TOKENS word tokens are skipped."""

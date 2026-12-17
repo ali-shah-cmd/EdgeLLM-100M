@@ -1,3 +1,10 @@
+# ----------------------------------------------------------------------------------------------
+# File: colab/make_smoke_subset.py
+# What it is for: makes the small data copy for the ~30 min Colab smoke test: the start of every
+# source file (just enough rows for 150/30/20 steps of s1/s2/s3), the held-out files, the
+# tokenizer, and its own manifest.
+# How to run: python colab\make_smoke_subset.py --dst F:\edgellm_smoke
+# ----------------------------------------------------------------------------------------------
 """Small copy of the data for the ~30 min Colab TPU smoke test (laptop).
 
     python colab\\make_smoke_subset.py --src F:\\edgellm --dst F:\\edgellm_smoke
@@ -28,6 +35,8 @@ from edgellm_data import loader as LD  # noqa: E402
 import manifest as M  # noqa: E402
 
 
+# Copies the needed part of every file to the smoke folder and writes its manifest (which also
+# records the smoke stage lengths).
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--src", default=C.DATA_ROOT)

@@ -1,3 +1,10 @@
+# ----------------------------------------------------------------------------------------------
+# File: tools/peek_sources.py
+# What it is for: shows what every dataset really looks like (its columns and a few sample rows)
+# and whether the columns our code expects exist. Used while writing the filters. Output:
+# peek_report.txt.
+# How to run: python tools\peek_sources.py  (or --check-config, no network).
+# ----------------------------------------------------------------------------------------------
 """Print the real columns and sample documents for every reader in readers.py.
 
 Dataset cards can be wrong or out of date, and some datasets have schema
@@ -38,15 +45,18 @@ lines: list[str] = []
 _MISSING = object()
 
 
+# Prints a line and also keeps it for the report file.
 def emit(line: str = "") -> None:
     print(line)
     lines.append(line)
 
 
+# A short text version of any value (for printing).
 def short(value, n: int = 80) -> str:
     return repr(value)[:n]
 
 
+# A one-line description of a column value: its type, size and the start of its content.
 def describe(value) -> str:
     """One-line description of a column value."""
     if isinstance(value, str):
@@ -61,6 +71,7 @@ def describe(value) -> str:
     return repr(value)[:200]
 
 
+# Reads a value from a nested row by a dotted name like "metadata.year".
 def get_path(row: dict, path: str):
     """Look up 'a.b' in nested dicts; return _MISSING when absent."""
     cur = row
@@ -71,6 +82,7 @@ def get_path(row: dict, path: str):
     return cur
 
 
+# Describes all columns of one row and says OK or MISSING for each column the code relies on.
 def report_row(p: Reader, row: dict) -> list[str]:
     """Lines describing one row and whether the expected columns exist."""
     out = [f"  {key:<30} {describe(value)}" for key, value in row.items()]
@@ -84,6 +96,7 @@ def report_row(p: Reader, row: dict) -> list[str]:
     return out
 
 
+# Opens one dataset (shuffled sample) and prints a few rows with report_row().
 def peek(name: str, n: int, buffer: int, seed: int) -> None:
     from datasets import load_dataset  # imported here so --check-config works offline
 
@@ -109,6 +122,8 @@ def peek(name: str, n: int, buffer: int, seed: int) -> None:
             emit(line)
 
 
+# Checks that every source in config.py has at least one dataset in readers.py, and that every
+# dataset feeds a real source.
 def check_config() -> bool:
     """Every config source must be fed by at least one reader, and vice versa."""
     wanted = {s.name for s in C.SOURCES}
@@ -125,6 +140,8 @@ def check_config() -> bool:
     return ok
 
 
+# Reads the options, then checks the config and/or peeks at the chosen datasets and saves the
+# report.
 def main() -> None:
     # Windows consoles often cannot print every character; avoid crashes.
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")

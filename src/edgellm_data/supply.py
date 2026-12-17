@@ -1,3 +1,9 @@
+# ----------------------------------------------------------------------------------------------
+# File: src/edgellm_data/supply.py
+# What it is for: the arithmetic of the supply check: from a sample of documents, can a source
+# fill its share of every stage? Fills stages backward (s3, s2, then s1).
+# Used by: tools/supply_check.py and its test (tools/test_supply.py).
+# ----------------------------------------------------------------------------------------------
 """Supply math for the supply check: how much of the plan each source can fill.
 
 Kept documents are grouped by the set of stages they may go to
@@ -16,6 +22,8 @@ from dataclasses import dataclass, field
 from . import config as C
 
 
+# A group of sampled documents that may go to the same set of stages, with how many tokens each
+# stage could take from them.
 @dataclass
 class Pool:
     reader: str
@@ -24,6 +32,8 @@ class Pool:
     usable: dict[str, float]  # tokens each stage could take from ALL docs of the pool
 
 
+# The result of filling the stages: what each stage needs, what it got, and which fraction of
+# each pool went where.
 @dataclass
 class Allocation:
     need: dict[str, float]
@@ -31,10 +41,13 @@ class Allocation:
     fractions: list[dict[str, float]]  # per pool: fraction of its docs sent to each stage
     unused: list[float]  # per pool: fraction of its docs no stage used
 
+    # How many tokens a stage is missing (0 if it is full).
     def shortfall(self, stage: str) -> float:
         return max(0.0, self.need[stage] - self.assigned[stage])
 
 
+# Sorts sampled documents (given by their token counts) into pools by the stages they may go to.
+# `scale` turns sample counts into whole-dataset counts.
 def build_pools(src: C.Source, reader: str, kept_tokens: list[int], scale: float = 1.0) -> list[Pool]:
     """Group kept documents (given by token count) into pools by eligible stages."""
     pools: dict[tuple[str, ...], Pool] = {}
@@ -49,6 +62,8 @@ def build_pools(src: C.Source, reader: str, kept_tokens: list[int], scale: float
     return sorted(pools.values(), key=lambda p: (p.reader, p.stages))
 
 
+# Fills the stages backward (s3 first, then s2, then s1) from the pools, giving each stage the
+# documents that fit it best first. Returns an Allocation.
 def allocate(src: C.Source, pools: list[Pool]) -> Allocation:
     remaining = [1.0] * len(pools)
     fractions = [{s: 0.0 for s in C.STAGE_ORDER} for _ in pools]

@@ -1,3 +1,10 @@
+# ----------------------------------------------------------------------------------------------
+# File: src/edgellm_model/model.py
+# What it is for: the EdgeLLM neural network itself (about 99.3M parameters): token embeddings,
+# Per-Layer Embeddings (PLE), 24 layers of attention + feed-forward, and the loss. All sizes
+# come from config.py.
+# Used by: tools/train.py (training) and tools/test_model.py (tests).
+# ----------------------------------------------------------------------------------------------
 """EdgeLLM: a ~99.3M-parameter decoder with Per-Layer Embeddings (PLE).
 
 All sizes come from edgellm_data.config (ModelConfig.from_config()); tests use
@@ -46,6 +53,8 @@ import torch.nn.functional as Fn
 from edgellm_data import config as C
 
 
+# All the size settings of the model in one object (layers, width, heads, window, ...). By
+# default the values come from config.py.
 @dataclass
 class ModelConfig:
     vocab: int = C.VOCAB_SIZE
@@ -68,10 +77,12 @@ class ModelConfig:
     z_loss: float = C.Z_LOSS
     max_seq_len: int = max(st.seq_len for st in C.STAGES.values())
 
+    # The real model's settings (from config.py).
     @classmethod
     def from_config(cls) -> "ModelConfig":
         return cls()
 
+    # A very small version of the same model, so tests can run in seconds on a CPU.
     @classmethod
     def tiny(cls, **kw) -> "ModelConfig":
         """A few-thousand-parameter version for CPU tests (same structure)."""
@@ -84,12 +95,16 @@ class ModelConfig:
 # ---------------------------------------------------------------- building blocks
 
 
+# A normalization layer: rescales each vector to a standard size (RMS = 1), then multiplies by
+# learnable weights. Keeps the numbers inside the network stable.
 class RMSNorm(nn.Module):
+    # Creates the layer; `weight=False` makes a version without learnable weights.
     def __init__(self, dim: int, eps: float, weight: bool = True, init: float = 1.0):
         super().__init__()
         self.eps = eps
         self.weight = nn.Parameter(torch.full((dim,), float(init))) if weight else None
 
+    # Applies the normalization (computed in 32-bit floats for accuracy).
     def forward(self, x: torch.Tensor) -> torch.Tensor:
         xf = x.float()
         y = xf * torch.rsqrt(xf.pow(2).mean(-1, keepdim=True) + self.eps)
@@ -98,12 +113,15 @@ class RMSNorm(nn.Module):
         return y.to(x.dtype)
 
 
+# Same normalization as RMSNorm but without learnable weights; returns 32-bit floats.
 def rms(x: torch.Tensor, eps: float) -> torch.Tensor:
     """Weightless RMSNorm in fp32 (returns fp32)."""
     xf = x.float()
     return xf * torch.rsqrt(xf.pow(2).mean(-1, keepdim=True) + eps)
 
 
+# Pre-computes the cosine/sine tables for RoPE (rotary position encoding), which tells the local
+# attention layers where each token sits.
 def rope_tables(head_dim: int, max_len: int, theta: float) -> tuple[torch.Tensor, torch.Tensor]:
     half = head_dim // 2
     inv = 1.0 / (theta ** (torch.arange(half, dtype=torch.float64) / half))
@@ -111,6 +129,7 @@ def rope_tables(head_dim: int, max_len: int, theta: float) -> tuple[torch.Tensor
     return ang.cos().float(), ang.sin().float()  # (max_len, half), fp32
 
 
+# Rotates the query/key vectors by their position (RoPE), so attention knows token order.
 def apply_rope(x: torch.Tensor, cos: torch.Tensor, sin: torch.Tensor) -> torch.Tensor:
     """x (B, H, T, D); cos/sin (T, D/2). Rotate-half convention, computed in fp32."""
     xf = x.float()
@@ -120,6 +139,8 @@ def apply_rope(x: torch.Tensor, cos: torch.Tensor, sin: torch.Tensor) -> torch.T
     return out.to(x.dtype)
 
 
+# Builds the yes/no table of which tokens may look at which, for local attention: each token
+# sees itself and the 511 tokens before it.
 def local_window_mask(n_blocks: int, window: int, device) -> torch.Tensor:
     """Boolean mask (n_blocks, window, 2*window): True = may attend.
     Query i of block b sits at position b*w + i; key j of [previous block, own
@@ -132,6 +153,8 @@ def local_window_mask(n_blocks: int, window: int, device) -> torch.Tensor:
     return torch.cat([first[None], base[None].expand(n_blocks - 1, -1, -1)], dim=0)
 
 
+# Attention where each token only looks at the last 512 tokens. Done in blocks of 512, so memory
+# grows slowly with longer rows.
 def local_attention(q: torch.Tensor, k: torch.Tensor, v: torch.Tensor, window: int) -> torch.Tensor:
     """Causal sliding-window attention. q, k, v: (B, H, T, D) with T % window == 0."""
     B, H, T, D = q.shape
@@ -148,6 +171,7 @@ def local_attention(q: torch.Tensor, k: torch.Tensor, v: torch.Tensor, window: i
     return out.reshape(B, H, T, D)
 
 
+# Normal causal attention: each token looks at every earlier token in the row.
 def global_attention(q: torch.Tensor, k: torch.Tensor, v: torch.Tensor) -> torch.Tensor:
     return Fn.scaled_dot_product_attention(q, k, v, is_causal=True)
 
@@ -155,7 +179,12 @@ def global_attention(q: torch.Tensor, k: torch.Tensor, v: torch.Tensor) -> torch
 # ---------------------------------------------------------------- layer
 
 
+# The attention part of one layer: queries/keys/values (8 query heads sharing 2 key/value
+# heads), QK-norm, RoPE (local layers only), a gate per head, and mixing of values with layer
+# 1's values.
 class Attention(nn.Module):
+    # Creates the weight matrices, norms, head gate and value-mix number of one attention block.
+    # Decides if this layer is global or local.
     def __init__(self, cfg: ModelConfig, layer: int):
         super().__init__()
         self.cfg = cfg
@@ -171,6 +200,8 @@ class Attention(nn.Module):
         # value residual mix a: v = (1 - a) * v + a * v_layer1 (unused in layer 1)
         self.value_mix = nn.Parameter(torch.tensor(float(cfg.value_residual_init)))
 
+    # Runs attention for a batch. Returns the output and this layer's values (layer 1's values
+    # are passed to later layers).
     def forward(self, x, v1, cos, sin):
         cfg = self.cfg
         B, T, _ = x.shape
@@ -197,17 +228,24 @@ class Attention(nn.Module):
         return self.o(y), v_out
 
 
+# The feed-forward part of one layer: widen 512 -> 2,176, apply relu(x) squared, narrow back to
+# 512.
 class FFN(nn.Module):
+    # Creates the two weight matrices (up and down).
     def __init__(self, cfg: ModelConfig):
         super().__init__()
         self.up = nn.Linear(cfg.d_model, cfg.ffn_hidden, bias=False)
         self.down = nn.Linear(cfg.ffn_hidden, cfg.d_model, bias=False)
 
+    # Runs the feed-forward network on a batch.
     def forward(self, x):
         return self.down(Fn.relu(self.up(x)).square())
 
 
+# One full layer of the model: PLE adapter, then attention, then feed-forward, each with norms
+# before and after and a learnable gate on what it adds.
 class Block(nn.Module):
+    # Creates all parts of one layer.
     def __init__(self, cfg: ModelConfig, layer: int):
         super().__init__()
         d, eps = cfg.d_model, cfg.norm_eps
@@ -225,6 +263,8 @@ class Block(nn.Module):
         self.ffn_post = RMSNorm(d, eps)
         self.ffn_gate = nn.Parameter(torch.full((d,), float(cfg.residual_gate_init)))
 
+    # Runs one layer: adds the PLE signal, then the attention result, then the feed-forward
+    # result to the running state x.
     def forward(self, x, ple, v1, cos, sin):
         """x: (B, T, d) fp32 residual; ple: (B, T, ple_dim) this layer's per-layer input."""
         h = Fn.gelu(self.ple_in(rms(x, self.eps).to(x.dtype)), approximate="tanh")
@@ -239,7 +279,10 @@ class Block(nn.Module):
 # ---------------------------------------------------------------- model
 
 
+# The whole model: embeddings, 24 layers, final norm and the output layer (which reuses the
+# embedding matrix).
 class EdgeLLM(nn.Module):
+    # Builds every part of the model and the RoPE tables, then sets the starting weights.
     def __init__(self, cfg: ModelConfig | None = None):
         super().__init__()
         cfg = cfg or ModelConfig.from_config()
@@ -257,6 +300,8 @@ class EdgeLLM(nn.Module):
         self.reset_parameters()
 
     # -- init
+    # Sets the starting weights: random normal (std 0.02) for all matrices, head-gate bias 2.0
+    # so the gates start mostly open.
     def reset_parameters(self) -> None:
         std = self.cfg.init_std
         for name, p in self.named_parameters():
@@ -265,10 +310,13 @@ class EdgeLLM(nn.Module):
         for b in self.blocks:
             nn.init.constant_(b.attn.gate.bias, self.cfg.head_gate_bias)
 
+    # Counts the model's parameters (should be 99,344,088 for the real model).
     def num_params(self) -> int:
         return sum(p.numel() for p in self.parameters())
 
     # -- forward
+    # Makes the Per-Layer Embedding inputs: for every token and every layer a small 16-number
+    # vector, from a lookup table plus a projection of the normal embedding.
     def per_layer_inputs(self, ids: torch.Tensor, emb: torch.Tensor) -> torch.Tensor:
         cfg = self.cfg
         B, T = ids.shape
@@ -277,6 +325,8 @@ class EdgeLLM(nn.Module):
         ctx = rms(self.ple_ctx(emb).view(B, T, L, P), cfg.norm_eps)
         return (table + ctx) * (2 ** -0.5)  # fp32 (B, T, L, P)
 
+    # Runs the model from token ids to the final hidden state (before the output layer). Can
+    # also record the size of the state after each layer (`stats`), for monitoring.
     def hidden(self, ids: torch.Tensor, stats: list | None = None) -> torch.Tensor:
         cfg = self.cfg
         T = ids.shape[1]
@@ -296,9 +346,12 @@ class EdgeLLM(nn.Module):
                 stats.append(x.detach().float().pow(2).mean().sqrt())
         return self.final_norm(x)
 
+    # Turns hidden states into a score for every word in the vocabulary.
     def logits(self, h: torch.Tensor) -> torch.Tensor:
         return Fn.linear(h, self.embed.weight)  # tied output projection
 
+    # Full model run. Without targets it returns the scores (logits). With targets it returns
+    # (loss, cross-entropy): the loss used for training includes the small z-loss term.
     def forward(self, ids: torch.Tensor, targets: torch.Tensor | None = None, stats: list | None = None):
         """ids, targets: (B, T) int64. With targets returns (loss, ce): loss includes
         the z-loss, ce is the plain cross-entropy (both means over all tokens)."""
@@ -313,6 +366,8 @@ class EdgeLLM(nn.Module):
         return loss, ce.detach()
 
 
+# Names of the 144 big matrices (q, k, v, o, up, down of each of 24 layers) that are trained
+# with the Muon optimizer.
 def muon_param_names(model: EdgeLLM) -> list[str]:
     """The 144 matrices trained with Muon: q, k, v, o, up, down of every layer."""
     out = []
