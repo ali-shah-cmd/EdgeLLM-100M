@@ -15,34 +15,35 @@ Everything for the Colab run lives in this `colab/` folder. The rest of the repo
 | `upload_to_drive.ps1` | laptop | rclone upload of code, smoke subset and data |
 | `test_colab_train.py` | laptop / Colab | Tests the wrapper; `--real` also runs the real `train.py` on CPU |
 
-**Who does what:** the data (~201 GB) is on Ali's SSD, so **Part A** runs on Ali's laptop. It uploads into the **lead's** Google Drive. **Part B** is the lead's job: running the notebook in Colab with his Google account.
+**Who does what:** **Part A** runs on the computer that has the data SSD. It uploads into the Google Drive of the **training account**. **Part B** runs the notebook in Colab with that same Google account.
 
 ---
 
-## Part A: upload (Ali's laptop, PowerShell, in `C:\Work\edgellm` with the venv active)
+## Part A: upload (the computer with the data SSD, PowerShell, in the repo folder with the venv active)
 
 ### A1. Drive space
-About **225 GB** is needed in the lead's Drive: 201 GB of data, 0.6 GB smoke subset, and ~20 GB of checkpoints (~1.3 GB each: the newest 2, plus one every 20,000 steps).
-That means a 2 TB Google One plan. Upload with the **lead's** account, as in A2. Files Ali uploads into a folder the lead shares with him count against **Ali's** storage, not the lead's.
+About **210 GB** is needed in that Drive: 185 GB of data, 0.6 GB smoke subset, and ~20 GB of checkpoints (~1.3 GB each: the newest 2, plus one every 20,000 steps).
+That means a 2 TB Google One plan. Upload with the **training account**, as in A2. Files uploaded by a different account into a shared folder count against the uploader's storage, not the owner's.
 
-### A2. rclone, signed in to the lead's Drive (once)
+### A2. rclone, signed in to the training account's Drive (once)
 ```powershell
 winget install Rclone.Rclone        # then open a new terminal
 rclone config
 #   n (new remote) -> name: gdrive -> storage: drive
 #   client_id / client_secret: leave empty (or your own Google API client: faster, fewer rate limits)
 #   scope: 1 (full access) -> service_account_file: empty -> advanced config: n
-#   auto config: y  -> a browser opens: THE LEAD signs in with his Google account
+#   auto config: y  -> a browser opens: sign in with the training Google account
 #   shared drive: n -> y (keep)
-rclone about gdrive:                # shows the lead's Drive size and free space
+rclone about gdrive:                # shows that Drive's size and free space
 ```
-If the lead can't sign in on this laptop (screen share works too), he can run `rclone authorize "drive"` on his own computer and send the token.
-That token gives full access to his Drive, so treat it like a password.
+If the account owner can't sign in on this computer, they can run `rclone authorize "drive"` on their own computer and send the token.
+That token gives full access to that Drive, so treat it like a password.
 
 ### A3. Code (again after every code change)
 Upload `edgellm_code.zip` **as it is** (don't unzip it) to `MyDrive/edgellm/edgellm_code.zip`. Notebook cell 1c unzips it on the VM.
 It contains `src/`, `tools/` and `colab/`.
-To upload the code with rclone instead: `.\colab\upload_to_drive.ps1 code` (the notebook uses the `code/` folder when there is no zip).
+With rclone: `.\colab\upload_to_drive.ps1 zip -Zip .\edgellm_code.zip` (without `-Zip`, the script only looks for the zip at the top of each drive, e.g. `E:\edgellm_code.zip`, which may be an older copy).
+To upload the unzipped code folders instead: `.\colab\upload_to_drive.ps1 code` (the notebook uses the `code/` folder when there is no zip).
 
 The data below must be on Drive as normal **folders and files**, not as a zip: training reads the files directly.
 ```
@@ -70,7 +71,7 @@ While dclm and finepdfs_edu are still building, upload the finished sources:
 After **all** builds are done, and `tools\check_build.py` and `tools\scan_zeros.py --full` are clean
 (if you stop the dclm build early instead, run `python tools\scan_zeros.py --tail-gb 2 --unfinished` first; the notebook's `S1_STEPS = "max"` then shortens stage 1 to fit):
 ```powershell
-python colab\manifest.py make --root F:\edgellm      # reads all 201 GB once; re-run after an SSD disconnect, it keeps finished hashes
+python colab\manifest.py make --root F:\edgellm      # reads all 185 GB once; re-run after an SSD disconnect, it keeps finished hashes
 .\colab\upload_to_drive.ps1 data                      # the rest + manifest.json
 .\colab\upload_to_drive.ps1 check                     # optional: MD5 compare laptop vs Drive (reads everything again)
 ```
@@ -78,20 +79,20 @@ Notes:
 * Every command can be run again at any time. Files already on Drive are skipped, and every upload is MD5-checked by rclone.
   After an SSD disconnect, follow the usual routine and run the same command again.
 * The biggest single file is `build\train\s1\dclm.bin`, about 56 GB. Each file has to finish in one go; if it's interrupted, that file starts over.
-  At 50 Mbit/s upload, the whole 201 GB takes about 9 h, and dclm alone about 2.5 h. At 20 Mbit/s, it's about 23 h.
+  At 50 Mbit/s upload, the whole 185 GB takes about 8 h, and dclm alone about 2.5 h. At 20 Mbit/s, it's about 23 h.
 * Don't change any data file after the full run has started. `train.py` refuses to resume if file sizes change (`--allow-data-change` overrides this).
 * Before sending, you can run `python colab\test_colab_train.py --real` on the laptop (CPU, a few minutes). It tests the wrapper with the real `train.py`.
 
-When A3, A4 and A5 are done, the lead's Drive has `MyDrive/edgellm/{edgellm_code.zip, smoke, data}`.
+When A3, A4 and A5 are done, the training account's Drive has `MyDrive/edgellm/{edgellm_code.zip, smoke, data}`.
 
 ---
 
-## Part B: training (the lead, in Colab)
+## Part B: training (in Colab)
 
 1. Open the notebook: in Colab, *File → Upload notebook* → `colab/EdgeLLM_Colab_TPU.ipynb` (it's inside the zip).
 2. Choose *Runtime → Change runtime type → **TPU v6e-1***. It uses ~4.1 compute units per hour. The account needs ~2 units for the smoke test and ~250–450 for the full run. The smoke test gives the real number.
 3. Run the **Settings** cell, then **1a–1d** (every session). 1e is optional: CPU tests of the code, about 5 min.
-4. **Smoke test (once):** run 2a, 2b and 2c, then send Ali the output of 2c. Check the following:
+4. **Smoke test (once):** run 2a, 2b and 2c, then share the output of 2c with the project owner. Check the following:
    * no "Resource exhausted" (out of HBM) errors,
    * 2b prints `restored step 100 (sha256 ok)` and runs through s1 → s2 → s3,
    * tokens/s for each stage and the full-run estimate (hours and compute units).
@@ -132,4 +133,4 @@ That loses at most `CKPT_EVERY` steps (500 by default). The log can then show a 
 | `not enough space in ...` | Pass `--local-data /dev/shm/edgellm_data` to `colab_train.py` (before `--`) |
 | `the data files changed since this run started` | A data file was changed or re-uploaded. Restore the original, or (only if you know why) add `--allow-data-change` to EXTRA_ARGS |
 | `Drive sync problem (will retry)` | Usually Drive is full or briefly unreachable; training continues. Free space if it repeats |
-| `torch_xla` won't install, or the TPU isn't found | Check the runtime type. PyTorch/XLA 2.9 is the last release (Google's TorchTPU replaces it). If Colab's TPU image stops supporting it, `train.py` needs a TorchTPU device path (ask Ali) |
+| `torch_xla` won't install, or the TPU isn't found | Check the runtime type. PyTorch/XLA 2.9 is the last release (Google's TorchTPU replaces it). If Colab's TPU image stops supporting it, `train.py` needs a TorchTPU device path (ask the project owner) |
