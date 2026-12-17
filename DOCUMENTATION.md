@@ -457,6 +457,7 @@ Training is roughly 60–100 h, i.e. about 250–400 compute units in 3–5 sess
 | `model/language-id/lid.176.bin` | fastText language-id model, 126 MB, **not in git**. Download: `https://dl.fbaipublicfiles.com/fasttext/supervised-models/lid.176.bin` |
 | `requirements.txt` | Pinned laptop environment (UTF-16 encoded) |
 | `sripts/`, `tests/` | Empty folders |
+| `EdgeLLM_Documentation.pdf`, `docs/make_documentation_pdf.py` | Documentation (one PDF with everything, checklists and command sequences) and the script that makes it |
 
 ### 9.2 Data drive (`F:\edgellm`, set by `config.DATA_ROOT` or the `EDGELLM_DATA` variable)
 
@@ -567,7 +568,7 @@ python colab\test_colab_train.py --real   # Colab wrapper (Windows skips the sto
 winget install Rclone.Rclone            # then reopen PowerShell
 rclone config                           # n → gdrive → drive → Enter → Enter → 1 → Enter → n → y (sign in) → n → y → q
 rclone about gdrive:                    # check it is the right Google account
-powershell -ExecutionPolicy Bypass -File .\colab\upload_to_drive.ps1 zip
+powershell -ExecutionPolicy Bypass -File .\colab\upload_to_drive.ps1 zip -Zip .\edgellm_code.zip   # without -Zip it only searches drive roots (e.g. E:\edgellm_code.zip)
 powershell -ExecutionPolicy Bypass -File .\colab\upload_to_drive.ps1 smoke
 powershell -ExecutionPolicy Bypass -File .\colab\upload_to_drive.ps1 data      # 185 GB; re-run if it stops
 ```
@@ -599,6 +600,7 @@ Set `EDGELLM_DATA` to the folder that holds `build/`. For the shortened stage 1,
 | Smoke test on TPU | Next step: gives tokens/s, memory headroom, cost estimate |
 | Full training run | Not started |
 | Benchmark evaluation | Not written yet |
+| Code review (17 Dec 2026) | `config.py` CHECK OK; 8 CPU tests re-run and OK (normalize, filters, supply, build, build_pool, download, loader, colab wrapper); `edgellm_code.zip` matches the source. The torch tests (`test_model`, `test_train`, `test_colab_train --real`) were not re-run in that review. Findings are in §13 ("Found in the review") and in `EdgeLLM_Documentation.pdf` |
 
 ---
 
@@ -619,6 +621,16 @@ Set `EDGELLM_DATA` to the folder that holds `build/`. For the shortened stage 1,
 - Decontamination covers 9 benchmarks with an exact 20-token window match. Paraphrased benchmark text is not caught.
 - The data lives on **one external SSD** that disconnects under long heavy load and reads at only ~37 MB/s (probably the cable or the SSD itself). Once it is on Google Drive, Drive is the backup.
 
+**Found in the code review (17 Dec 2026)**
+- **The smoke test does not test the big data copy.** The smoke data is 0.2 GB. In the real run, every session copies the current stage from Drive (s1 ~141 GB) to the VM disk, or to the RAM disk `/dev/shm` if the disk is too small. Check the free disk and RAM in cell 1a and the copy speed in the first real session.
+- **Memory hot spots** (the smoke test shows whether they fit in 32 GB HBM):
+  - the output layer: fp32 logits plus the z-loss over the 32,768-token vocabulary for every token of a micro-batch (several GB at `MICRO_TOKENS` 32,768),
+  - global attention at 8k context in s3: the 6 global layers build a full 8,192 × 8,192 score table per head.
+  `MICRO_TOKENS` applies to every stage, so if only s3 runs out of memory, the smaller value also slows s1 and s2.
+- **Held-out vs training across sources:** held-out documents are only deduplicated against their own source, so a page that appears in both DCLM and FineWeb-Edu can be in one source's held-out file and another source's training file. The held-out loss can be slightly optimistic.
+- **`supply_report4.txt` ran without the fastText model** (its header says "upper bound"). This no longer matters: the build is finished and `check_build.py` confirmed every stage.
+- **`upload_to_drive.ps1 zip`** only searches the top of each drive for `edgellm_code.zip`. Pass `-Zip <path>` to be sure the newest zip is uploaded.
+
 **Code and tooling**
 - `requirements.txt` is UTF-16 encoded and includes unrelated packages. There is no clean, minimal requirements file.
 - `upload_to_drive.ps1` was checked by reading only (no PowerShell was available to run it).
@@ -633,9 +645,9 @@ Set `EDGELLM_DATA` to the folder that holds `build/`. For the shortened stage 1,
 
 ## 14. Next steps
 
-1. **Upload** the zip, the smoke data and the data to Google Drive (§11.5).
-2. **Smoke test** on the TPU (cells 2a–2c). Check the speed per stage, memory and checkpoint size. Try `MICRO_TOKENS` 32,768 vs 65,536 and `CHECKPOINTING` 1 vs 0, and keep the fastest setting that doesn't run out of memory.
-3. **Full training** in 3–5 sessions. Watch `runs/main/log.jsonl`: the loss should fall smoothly, the clip rate should stay low, and the held-out loss should fall for every source.
+1. **Upload** the zip (with `-Zip`), the smoke data and the data to Google Drive (§11.5).
+2. **Smoke test** on the TPU (cells 2a–2c). Check the speed per stage, memory (especially s3 at 8k) and checkpoint size. Try `MICRO_TOKENS` 32,768 vs 65,536 and `CHECKPOINTING` 1 vs 0, and keep the fastest setting that doesn't run out of memory.
+3. **Full training** in 3–5 sessions. In the first session, check the disk/RAM space and the time of the ~141 GB s1 copy. Watch `runs/main/log.jsonl`: the loss should fall smoothly, the clip rate should stay low, and the held-out loss should fall for every source.
 4. **Benchmark evaluation script** for checkpoints: HellaSwag, ARC-E/C, PIQA, WinoGrande, OBQA, CSQA, MMLU (and GSM8K). These are the same benchmarks the data was decontaminated against. Compare with SmolLM-135M.
 5. **Inference script:** load `final_ema.pt` and the tokenizer, and generate text.
 6. **Fine-tuning** for chat and reasoning, using the reserved special tokens (`<|im_start|>`, `<think>`, tool tokens).

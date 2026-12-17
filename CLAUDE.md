@@ -13,6 +13,11 @@ The data (185 GB) is **not** in the repo; it lives on an external SSD (`F:\edgel
 - **Not yet run on a real TPU.**
 - **Actual run plan:** stage 1 = **126,910 steps** (DCLM was stopped early), stages 2 and 3 = 28,672 steps each. That's **184,254 steps ≈ 96.6B tokens**, with LR decay over the last 19,073 steps.
 - The Colab wrapper computes this with `--s1-steps max` and locks it in `runs/<run>/plan.json`.
+- **Review (17 Dec 2026):** config CHECK OK, non-torch tests OK, zip matches the source. Known gotchas, in `DOCUMENTATION.md` §13:
+  - `upload_to_drive.ps1 zip` searches only drive roots: pass `-Zip .\edgellm_code.zip`,
+  - the smoke test does not cover the ~141 GB s1 copy per session,
+  - the main memory risks are fp32 logits + z-loss and 8k global attention in s3.
+- Documentation PDF: `EdgeLLM_Documentation.pdf` (summary of all docs), made by `docs/make_documentation_pdf.py` (reportlab, DejaVu fonts). Its text is written in that script: update and regenerate it when the plan or status changes.
 
 ## Rules
 1. **`src/edgellm_data/config.py` is the single source of truth.** Every number about stages, shares, lengths, model size and optimizer lives there. After changing it, run `python src\edgellm_data\config.py`; it must print `CHECK: OK`. Never copy these numbers into code; import them.

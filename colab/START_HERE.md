@@ -31,6 +31,8 @@ the commands below find the SSD folders by themselves and print where they found
 powershell -ExecutionPolicy Bypass -File .\colab\upload_to_drive.ps1 zip
 powershell -ExecutionPolicy Bypass -File .\colab\upload_to_drive.ps1 smoke
 ```
+The `zip` line only finds a zip at the top of a drive (e.g. `E:\edgellm_code.zip`). Make sure that copy is the newest one,
+or give the path yourself: `... upload_to_drive.ps1 zip -Zip C:\Work\edgellm\edgellm_code.zip`.
 Now you can already do the **smoke test** (Part 2, steps 7–9) while step 6 below runs.
 
 **6. Upload the data** (185 GB: hours, depends on your upload speed; ~8 h at 50 Mbit/s):

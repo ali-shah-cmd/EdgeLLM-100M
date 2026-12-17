@@ -13,6 +13,7 @@ This repository holds everything except the data itself:
 |---|---|
 | **README.md** (this file) | First: what this is, status, quick start |
 | **[DOCUMENTATION.md](DOCUMENTATION.md)** | Everything in detail: data, cleaning, tokenizer, model, training, commands, limitations, next steps |
+| **EdgeLLM_Documentation.pdf** | Documentation: everything in one PDF, with checklists and the command sequences for the laptop and Colab |
 | **[CLAUDE.md](CLAUDE.md)** | Instructions for an AI coding assistant working in this repo |
 | **[colab/START_HERE.md](colab/START_HERE.md)** | Short step-by-step list for running the training on Colab |
 | [colab/README.md](colab/README.md) | Details and troubleshooting for the Colab setup |
@@ -98,6 +99,7 @@ python colab\test_colab_train.py --real
 ```
 EdgeLLM-100M/
 ├── README.md, DOCUMENTATION.md, CLAUDE.md
+├── EdgeLLM_Documentation.pdf documentation PDF (Dec 2026); made by docs/make_documentation_pdf.py
 ├── requirements.txt          laptop environment (UTF-16 encoded, pinned)
 ├── .gitignore                keeps out .venv, model weights, data, zips (except edgellm_code.zip)
 ├── edgellm_code.zip          code bundle for Colab (src + tools + colab + START_HERE.md)

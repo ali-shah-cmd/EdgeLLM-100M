@@ -42,7 +42,8 @@ That token gives full access to that Drive, so treat it like a password.
 ### A3. Code (again after every code change)
 Upload `edgellm_code.zip` **as it is** (don't unzip it) to `MyDrive/edgellm/edgellm_code.zip`. Notebook cell 1c unzips it on the VM.
 It contains `src/`, `tools/` and `colab/`.
-To upload the code with rclone instead: `.\colab\upload_to_drive.ps1 code` (the notebook uses the `code/` folder when there is no zip).
+With rclone: `.\colab\upload_to_drive.ps1 zip -Zip .\edgellm_code.zip` (without `-Zip`, the script only looks for the zip at the top of each drive, e.g. `E:\edgellm_code.zip`, which may be an older copy).
+To upload the unzipped code folders instead: `.\colab\upload_to_drive.ps1 code` (the notebook uses the `code/` folder when there is no zip).
 
 The data below must be on Drive as normal **folders and files**, not as a zip: training reads the files directly.
 ```
