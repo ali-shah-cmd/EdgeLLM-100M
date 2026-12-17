@@ -1,3 +1,10 @@
+# ----------------------------------------------------------------------------------------------
+# File: tools/supply_check.py
+# What it is for: answers "is there enough data?" BEFORE building. Streams a sample (2,000 rows)
+# of every dataset, runs it through the same filters as the build, and estimates whether each
+# source can fill its share of every stage. Writes supply_report.txt/.json.
+# How to run: see the docstring below. Already done (supply_report4.txt is the final one).
+# ----------------------------------------------------------------------------------------------
 """Supply check: can each source fill the plan in config.py?
 
 For every reader (dataset) it streams a shuffled sample, runs each row through
@@ -46,14 +53,18 @@ CONFIG_SRC = {s.name: s for s in C.SOURCES}
 lines: list[str] = []
 
 
+# Prints a line and also keeps it for the report file.
 def emit(line: str = "") -> None:
     print(line)
     lines.append(line)
 
 
+# Stand-in for the fastText model when none is given: says every text is English, so the numbers
+# are an upper bound.
 class AssumeEnglish:
     """Stand-in when no fastText model is given: every document passes."""
 
+    # Always returns 1.0 (fully English).
     def english_score(self, text: str) -> float:
         return 1.0
 
@@ -61,6 +72,8 @@ class AssumeEnglish:
 # ---------------------------------------------------------------- streaming
 
 
+# Opens a dataset in streaming mode (shuffled, unless it is a sectioned book dataset), trying
+# its configs in order. Returns (config used, rows) or (None, None).
 def open_stream(rd: R.Reader, a):
     """Return (config used, iterator of rows) or (None, None)."""
     from datasets import load_dataset  # imported here so --offline works without it
@@ -78,6 +91,8 @@ def open_stream(rd: R.Reader, a):
     return None, None
 
 
+# How many documents the whole dataset has: from --total-docs, else from the dataset's own
+# information. Needed to scale the sample up to the full dataset.
 def raw_total_docs(name: str, rd: R.Reader, cfg, a) -> int | None:
     """Rows in the dataset: from --total-docs, else the dataset's own metadata."""
     if name in a.total_docs:
@@ -95,8 +110,10 @@ def raw_total_docs(name: str, rd: R.Reader, cfg, a) -> int | None:
     return None
 
 
+# Joins the sections (chapters) of one book into a single document, in the right order.
 def merge_group(rows: list[dict], rd: R.Reader) -> dict:
     if rd.group_order:
+        # Sort key: the section number of a row (0 if missing).
         def key(r):
             v = F.get_path(r, rd.group_order)
             return 0 if v is F.MISSING or v is None else v
@@ -108,6 +125,8 @@ def merge_group(rows: list[dict], rd: R.Reader) -> dict:
     return merged
 
 
+# Turns dataset rows into documents. For book datasets stored as sections, it merges
+# neighbouring rows of the same book into one document. Also used by the build.
 def iter_docs(rows, rd: R.Reader):
     """Rows as documents; for sectioned datasets, adjacent rows of one book are merged."""
     if not rd.group_by:
@@ -128,6 +147,8 @@ def iter_docs(rows, rd: R.Reader):
 # ---------------------------------------------------------------- sampling
 
 
+# A text that describes every setting that affects the sample results. If it changes, the cached
+# sample is not reused.
 def cache_key(src: C.Source, a) -> str:
     rules = (src.min_len, src.s1_cap_exempt, C.CHARS_PER_TOKEN, C.CODE_MIN_INT_SCORE,
              C.FILTER_VERSION, C.TOKENIZER_FINAL, src.lang,
@@ -136,6 +157,9 @@ def cache_key(src: C.Source, a) -> str:
             f"proxy={a.proxy_only};lid={bool(a.lid_model)};rules={rules!r}")
 
 
+# Gets the sample of one dataset: from the cache if it is still valid, otherwise by streaming
+# rows and running each through the filters. Records drop reasons and the token length of every
+# kept document.
 def sample_reader(name: str, rd: R.Reader, a, counter, lid) -> dict | None:
     src = CONFIG_SRC[rd.feeds]
     path = Path(a.cache_dir) / f"{name}.json"
@@ -200,6 +224,8 @@ def sample_reader(name: str, rd: R.Reader, a, counter, lid) -> dict | None:
 # ---------------------------------------------------------------- reporting
 
 
+# How much the amount of long (stage-3) documents varies between 5 parts of the sample. A big
+# spread means the estimate is uncertain.
 def spread_s3(src: C.Source, data: dict) -> float | None:
     """Relative spread of the stage-3 pool across 5 parts of the sample."""
     rows = data["rows"]
@@ -213,6 +239,8 @@ def spread_s3(src: C.Source, data: dict) -> float | None:
     return None if mean == 0 else statistics.pstdev(parts) / mean
 
 
+# Prints the result for one dataset: rows read and kept, drop reasons, and how many tokens each
+# stage could get per 1,000 raw documents.
 def report_reader(name: str, rd: R.Reader, data: dict) -> None:
     src = CONFIG_SRC[rd.feeds]
     rows, kept = data["rows"], data["kept"]
@@ -255,6 +283,8 @@ def report_reader(name: str, rd: R.Reader, data: dict) -> None:
         emit("  raw docs to read to cover each stage alone (rough): " + ", ".join(need_bits))
 
 
+# Prints the result for one source: what each stage needs vs what the datasets can give (filling
+# s3 first), and any SHORTFALL.
 def report_source(src: C.Source, datas: dict[str, dict], result: dict) -> None:
     names = [n for n, r in R.READERS.items() if r.feeds == src.name and r.counts]
     emit(f"\n===== SUPPLY: {src.name}   (readers counted: {', '.join(names)})")
@@ -293,6 +323,7 @@ def report_source(src: C.Source, datas: dict[str, dict], result: dict) -> None:
 # ---------------------------------------------------------------- main
 
 
+# Reads options like "dclm=2.9e9" into {"dclm": 2900000000}.
 def parse_total(items: list[str]) -> dict[str, int]:
     out = {}
     for it in items:
@@ -301,6 +332,8 @@ def parse_total(items: list[str]) -> dict[str, int]:
     return out
 
 
+# Reads the options, samples every chosen dataset, prints the per-dataset and per-source
+# reports, and saves supply_report.txt and .json.
 def main() -> None:
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
     ap = argparse.ArgumentParser()

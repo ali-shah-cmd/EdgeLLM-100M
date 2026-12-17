@@ -1,3 +1,10 @@
+# ----------------------------------------------------------------------------------------------
+# File: src/edgellm_data/cleaners.py
+# What it is for: cleaning and drop rules that are special to one source (Gutenberg licence
+# text, OCR junk in old books, web-site menus, Wikipedia lists, generated code, ...). The
+# thresholds are constants near the top.
+# Used by: filters.clean(), through pre_clean() and post_clean() at the bottom.
+# ----------------------------------------------------------------------------------------------
 """Source-specific cleaning and document-level drops (called by filters.process).
 
 Two hooks per source:
@@ -56,6 +63,8 @@ _ILLUSTRATION = re.compile(r"\[(?:Illustration|Transcriber'?s? [Nn]ote|Footnote)
 _UNDERSCORE_ITALIC = re.compile(r"(?<![\w_])_([^\s_][^_\n]{0,200}?)_(?![\w_])")
 
 
+# Cuts a Project Gutenberg book down to the book itself: removes the START/END licence parts,
+# the "Produced by ..." credits, [Illustration] markers and _underscore_ italics.
 def clean_gutenberg(text: str) -> str:
     m = _PG_START.search(text, 0, 30_000)
     if m:
@@ -80,6 +89,8 @@ _HYPHEN_BREAK = re.compile(r"(?<=[a-z])-\n(?=[a-z])")
 _WORDLIKE = re.compile(r"^[(\"'\[]*(?:[A-Za-z][a-z]*(?:['\-][A-Za-z]+)*|\d+(?:[.,:]\d+)*)[)\"'\].,;:!?]*$")
 
 
+# Removes short lines from scanned books that are mostly not letters (page numbers, library
+# shelf marks, scanner junk).
 def drop_furniture_lines(text: str) -> str:
     """Remove short lines that are mostly not letters (page numbers, shelf marks, scan junk)."""
     out = []
@@ -94,6 +105,8 @@ def drop_furniture_lines(text: str) -> str:
     return "\n".join(out)
 
 
+# Measures OCR quality: the share of words in the text that look like real words or numbers. Low
+# values mean a badly scanned text.
 def word_share(text: str, max_tokens: int = 20_000) -> float:
     """Share of whitespace tokens that look like real words or numbers (OCR quality)."""
     toks = text.split()
@@ -114,6 +127,8 @@ perfons purpofe fuppofe fubject fucceed fuccefs neceffary bufinefs anfwer obferv
 """.split())
 
 
+# Measures how often old-print OCR errors appear (the old long s read as f: "fuch" for "such",
+# "moft" for "most"). High values mean the book is hard to read.
 def long_s_share(text: str, max_tokens: int = 20_000) -> float:
     toks = text.lower().split()
     if len(toks) > max_tokens:
@@ -124,6 +139,7 @@ def long_s_share(text: str, max_tokens: int = 20_000) -> float:
     return sum(1 for t in toks if t.strip(".,;:!?'\"()") in _LONG_S_WORDS) / len(toks)
 
 
+# Share of letters that are upper case. Used to drop books written all in capitals.
 def upper_share(text: str, max_chars: int = 200_000) -> float:
     s = text[:max_chars]
     letters = [c for c in s if c.isalpha()]
@@ -132,6 +148,8 @@ def upper_share(text: str, max_chars: int = 200_000) -> float:
     return sum(c.isupper() for c in letters) / len(letters)
 
 
+# Joins lines that were broken at a fixed width back into normal paragraphs. Verse, lists and
+# tables (short lines) are left as they are.
 def unwrap(text: str) -> str:
     """Join hard-wrapped lines inside paragraphs (text is already normalized:
     paragraphs are separated by one blank line). Paragraphs whose lines are
@@ -159,6 +177,8 @@ _LT_CHROME = re.compile(r"(?m)^[-\s]*(?:Last updated|Save as PDF)\s*$\n?|\s*\b(?
 
 
 # ---------------------------------------------------------------- wikipedia
+# Returns a drop reason for Wikipedia pages that are lists ("List of ...") or disambiguation
+# pages ("... may refer to:"), or "" to keep the page.
 def wiki_drop(row: dict, text: str) -> str:
     title = row.get("title") or ""
     if title.startswith(("List of ", "Lists of ")):
@@ -168,6 +188,7 @@ def wiki_drop(row: dict, text: str) -> str:
     return ""
 
 
+# True when a Wikipedia page is mostly a list and has little real prose. Such pages are dropped.
 def wiki_listy(text: str) -> bool:
     """A page is list-like when little of it is prose. Wikipedia keeps each
     paragraph on one line, so prose = lines of 100+ characters. Articles with a
@@ -199,6 +220,8 @@ _WEB_CHROME = re.compile(
     r")[ \t]*$\n?")
 
 
+# Removes whole lines of web-site clutter (menus, cookie notices, share buttons, log-in prompts,
+# "All rights reserved") from web pages.
 def strip_web_chrome(text: str) -> str:
     return _WEB_CHROME.sub("", text)
 
@@ -210,6 +233,8 @@ _AUTOGEN = re.compile(
 _LICENSE_WORDS = re.compile(r"licen[cs]e|copyright|\(c\)|spdx", re.I)
 
 
+# Decides if a Python file should be dropped: auto-generated files, files with very long lines
+# (minified or data), or files that are mostly digits. Returns the reason or "".
 def code_drop(text: str) -> str:
     """Drop reason for a Python file, or ""."""
     if _AUTOGEN.search(text[:2000]):
@@ -225,6 +250,8 @@ def code_drop(text: str) -> str:
     return ""
 
 
+# Removes a licence/copyright comment block at the top of a Python file, keeping a shebang or
+# coding line.
 def strip_license_header(text: str) -> str:
     """Remove a leading # comment block that mentions a licence or copyright.
     A shebang and a coding line are kept."""
@@ -244,6 +271,8 @@ def strip_license_header(text: str) -> str:
 
 
 # ---------------------------------------------------------------- hooks
+# Source-specific cleaning that runs BEFORE normalize(). Picks the right cleaner for the source.
+# Returns (text, drop reason or "").
 def pre_clean(source: str, text: str, row: dict) -> tuple[str, str]:
     if source == "gutenberg":
         return clean_gutenberg(text), ""
@@ -260,6 +289,8 @@ def pre_clean(source: str, text: str, row: dict) -> tuple[str, str]:
     return text, ""
 
 
+# Source-specific checks that run AFTER normalize(): all-caps, OCR noise, long-s errors,
+# unwrapping, list-like Wikipedia pages. Returns (text, drop reason or "").
 def post_clean(source: str, text: str, row: dict) -> tuple[str, str]:
     if source in ("gutenberg", "pd_books"):
         if upper_share(text) > ALL_CAPS_MAX_SHARE:

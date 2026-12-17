@@ -1,3 +1,9 @@
+# ----------------------------------------------------------------------------------------------
+# File: src/edgellm_data/code_prefix.py
+# What it is for: removes the first metadata line that some Python files in the code dataset
+# start with (<reponame>..., <filename>..., <gh_stars>...).
+# Used by: filters.clean() for the code source. Run this file directly to self-test it.
+# ----------------------------------------------------------------------------------------------
 """Strip the StarCoder-style metadata line that some Python-Edu rows start with.
 
 Seen in peek reports: no prefix, "<filename>path", and "<reponame>owner/repo".
@@ -12,6 +18,8 @@ import re
 _TAG_LINE = re.compile(r"^(?:<(?:reponame|filename|gh_stars)>[^\n<]*)+\n")
 
 
+# Removes the StarCoder metadata tag line at the start of a Python file, if there is one. Files
+# without the tag are returned unchanged.
 def strip_code_prefix(text: str) -> str:
     return _TAG_LINE.sub("", text, count=1)
 

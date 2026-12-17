@@ -1,3 +1,9 @@
+# ----------------------------------------------------------------------------------------------
+# File: tools/test_build_pool.py
+# Test: the build with several worker processes must write byte-for-byte the same files as the
+# build without them.
+# How to run: python tools\test_build_pool.py  (prints OK)
+# ----------------------------------------------------------------------------------------------
 """Checks that the build with worker processes writes exactly the same files as
 without them. Run from the repo root:
 
@@ -22,16 +28,22 @@ from edgellm_data.normalize import normalize  # noqa: E402
 BENCH = "abcd" + "the quick brown fox jumps over the lazy dog near the river bank " * 3
 
 
+# Fake tokenizer output: just holds a list of token ids (like the real tokenizer's .ids).
 class Enc:
+    # Stores the token ids.
     def __init__(self, ids):
         self.ids = ids
 
 
+# Fake tokenizer for tests (same result in every process, unlike Python's hash()).
 class FakeTok:
+    # Turns each text into fake token ids (4 characters -> 1 id).
     def encode_batch(self, texts, add_special_tokens=False):
         return [Enc([4 + sum(map(ord, t[i:i + 4])) % 1000 for i in range(0, len(t), 4)]) for t in texts]
 
 
+# Makes n fake Wikipedia-like documents of different lengths (some duplicated, one with
+# benchmark text).
 def make_docs(n, seed=0):
     rng = random.Random(seed)
     words = "the of and to in is was for on that with as by at from his her it are".split()
@@ -46,6 +58,8 @@ def make_docs(n, seed=0):
     return docs
 
 
+# Builds the fake documents into a temporary folder, with or without a worker pool, and returns
+# the written files and the drop counts.
 def run(root, pool, decon):
     store = B.Store(root, "wikipedia")
     written = {s: 0 for s in C.STAGE_ORDER}
@@ -59,6 +73,8 @@ def run(root, pool, decon):
     return out, dict(store.state.reasons)
 
 
+# Runs the build once without and once with 3 worker processes and checks the outputs are
+# identical.
 def main():
     with tempfile.TemporaryDirectory() as a, tempfile.TemporaryDirectory() as b:
         decon = Decontaminator(benchmark_hashes([BENCH], FakeTok(), normalize))

@@ -1,3 +1,10 @@
+# ----------------------------------------------------------------------------------------------
+# File: tools/train.py
+# What it is for: THE training program. Trains the model through the 3 stages, logs progress,
+# evaluates on held-out data, saves checkpoints, and resumes from the newest checkpoint when
+# started again. Runs on CPU, NVIDIA GPU, or TPU/Trainium (XLA).
+# How to run: see the docstring below; on Colab it is started by colab/colab_train.py.
+# ----------------------------------------------------------------------------------------------
 """Train EdgeLLM on the built token files (stages s1 -> s2 -> s3).
 
 Devices: --device xla (AWS Trainium, via torch-neuronx / torch-xla), cuda, or cpu.
@@ -58,9 +65,12 @@ EVAL_LENS = (2048, 4096, 8192)
 # ---------------------------------------------------------------- devices
 
 
+# Hides the differences between CPU, GPU and TPU/XLA (and between one and several devices), so
+# the training loop is the same everywhere.
 class Device:
     """cpu / cuda / xla, with optional data parallelism over several processes."""
 
+    # Picks the device and, with several devices, connects them to each other.
     def __init__(self, kind: str, cpu_bf16: bool = False):
         import torch.distributed as dist
 
@@ -89,10 +99,12 @@ class Device:
                 dist.init_process_group("gloo")
             self.dev = torch.device("cpu")
 
+    # True for the main process (the one that writes logs and checkpoints).
     @property
     def main(self) -> bool:
         return self.rank == 0
 
+    # Turns on 16-bit (bf16) math where the device supports it.
     def autocast(self):
         if self.kind == "cuda":
             return torch.autocast("cuda", dtype=torch.bfloat16)
@@ -102,10 +114,13 @@ class Device:
             return torch.autocast("cpu", dtype=torch.bfloat16)
         return contextlib.nullcontext()
 
+    # On XLA (TPU), tells the device to actually run the work collected so far. Does nothing
+    # elsewhere.
     def mark_step(self) -> None:
         if self.kind == "xla":
             self.xm.mark_step()
 
+    # With several devices, averages the gradients over all of them.
     def average_grads(self, params) -> None:
         if self.world == 1:
             return
@@ -117,6 +132,7 @@ class Device:
                 self.dist.all_reduce(g)
                 g.div_(self.world)
 
+    # With several devices, waits until all of them reach this point.
     def barrier(self) -> None:
         if self.world > 1:
             if self.kind == "xla":
@@ -124,6 +140,8 @@ class Device:
             else:
                 self.dist.barrier()
 
+    # Saves an object (checkpoint, weights) safely: write a temporary file, then rename it, so a
+    # crash never leaves a half-written file.
     def save(self, obj, path: Path) -> None:
         """Written by the main process only, atomically (tmp file + rename)."""
         tmp = path.with_suffix(".tmp")
@@ -139,15 +157,18 @@ class Device:
 # ---------------------------------------------------------------- schedule over stages
 
 
+# The run plan: how many steps each stage has and how many tokens per step.
 @dataclasses.dataclass
 class Plan:
     stage_steps: dict  # stage -> steps
     batch_tokens: int
 
+    # Total number of steps in the run.
     @property
     def total(self) -> int:
         return sum(self.stage_steps.values())
 
+    # Turns a global step into (stage, step inside the stage).
     def stage_of(self, step: int) -> tuple[str, int]:
         for name in C.STAGE_ORDER:
             n = self.stage_steps[name]
@@ -156,6 +177,7 @@ class Plan:
             step -= n
         raise IndexError("step past the end of the run")
 
+    # The global step at which a stage begins.
     def stage_start(self, stage: str) -> int:
         out = 0
         for name in C.STAGE_ORDER:
@@ -165,6 +187,8 @@ class Plan:
         raise KeyError(stage)
 
 
+# Records the size of every training data file. Saved in each checkpoint; if the data changes,
+# resuming is refused (so a run never mixes different data).
 def data_fingerprint(root: Path) -> dict:
     out = {}
     for stage in C.STAGE_ORDER:
@@ -176,9 +200,11 @@ def data_fingerprint(root: Path) -> dict:
 # ---------------------------------------------------------------- data prefetch
 
 
+# Reads the next batches from disk in a background thread, so the model never waits for data.
 class Prefetcher:
     """Reads the next batches on a background thread (numpy memmap reads release the GIL)."""
 
+    # Starts the background reading thread at the given step.
     def __init__(self, root, plan: Plan, start: int, rank: int, world: int, seed: int, depth: int = 3):
         self.root, self.plan, self.rank, self.world, self.seed = root, plan, rank, world, seed
         self.q: queue.Queue = queue.Queue(maxsize=depth)
@@ -188,6 +214,7 @@ class Prefetcher:
         self.t = threading.Thread(target=self._run, args=(start,), daemon=True)
         self.t.start()
 
+    # Opens the data of a stage (only one stage is kept open at a time).
     def _loader(self, stage):
         if stage not in self.loaders:
             self.loaders.clear()  # one stage at a time (the s1 schedule is large)
@@ -196,6 +223,7 @@ class Prefetcher:
                                                  batch_tokens=self.plan.batch_tokens)
         return self.loaders[stage]
 
+    # The background loop: reads batch after batch and puts them in a small queue.
     def _run(self, step):
         try:
             while step < self.plan.total and not self._stop:
@@ -212,6 +240,7 @@ class Prefetcher:
             self.error = e
             self.q.put(None)
 
+    # Stops the background thread and closes the data files.
     def close(self) -> None:
         """Stop the reader thread and release the data files (Windows cannot delete
         or replace files that are still memory-mapped)."""
@@ -219,6 +248,7 @@ class Prefetcher:
         self.t.join(timeout=30)
         self.loaders.clear()
 
+    # Takes the next batch from the queue (raises an error if reading failed).
     def get(self):
         item = self.q.get()
         if item is None:
@@ -229,11 +259,13 @@ class Prefetcher:
 # ---------------------------------------------------------------- checkpoints
 
 
+# The newest checkpoint file in the run folder, or None.
 def latest_checkpoint(out: Path) -> Path | None:
     cks = sorted((out / "ckpt").glob("step_*.pt"))
     return cks[-1] if cks else None
 
 
+# Deletes old checkpoints, keeping the newest few and every milestone (e.g. every 10,000 steps).
 def prune_checkpoints(out: Path, keep: int, milestone: int) -> None:
     cks = sorted((out / "ckpt").glob("step_*.pt"))
     for p in cks[:-keep]:
@@ -246,6 +278,8 @@ def prune_checkpoints(out: Path, keep: int, milestone: int) -> None:
 # ---------------------------------------------------------------- evaluation
 
 
+# Measures the loss on the held-out (never trained on) data, for each source, at 2k, 4k and 8k
+# context. Lower is better.
 @torch.no_grad()
 def evaluate(model, dev: Device, root: Path, eval_tokens: int, micro_tokens: int, lens) -> dict:
     model.eval()
@@ -279,6 +313,8 @@ def evaluate(model, dev: Device, root: Path, eval_tokens: int, micro_tokens: int
     return out
 
 
+# Health numbers of the model for the log: size of the state after each layer, gate values,
+# value mixes, PLE gains. Sudden growth warns of instability.
 @torch.no_grad()
 def model_stats(model, dev: Device, x: np.ndarray) -> dict:
     """Residual size per layer, gate values (plan's monitoring signals)."""
@@ -302,6 +338,8 @@ def model_stats(model, dev: Device, x: np.ndarray) -> dict:
 # ---------------------------------------------------------------- main
 
 
+# Reads the command-line options (device, run folder, micro-batch size, how often to
+# log/evaluate/save, and test-only options).
 def parse_args(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("--device", choices=("xla", "cuda", "cpu"), default="cpu")
@@ -332,6 +370,10 @@ def parse_args(argv=None):
     return ap.parse_args(argv)
 
 
+# Runs the training: sets up the device, model and optimizers, resumes from the newest
+# checkpoint if there is one, then loops over steps (load batch, forward, backward, optimizer
+# step), logging, evaluating and saving along the way. At the end it saves final_model.pt and
+# final_ema.pt.
 def main(argv=None) -> None:
     a = parse_args(argv)
     if C.CROSS_DOC_MASK:
@@ -412,6 +454,7 @@ def main(argv=None) -> None:
 
     log_f = open(out / "log.jsonl", "a", encoding="utf-8") if dev.main else None
 
+    # Writes one record to log.jsonl and prints it (main process only).
     def log(rec: dict) -> None:
         if dev.main:
             rec = {"time": round(time.time(), 1), **rec}
@@ -419,6 +462,8 @@ def main(argv=None) -> None:
             log_f.flush()
             print(json.dumps(rec), flush=True)
 
+    # Saves a checkpoint (model, optimizers, EMA, step, random state, data fingerprint), then
+    # deletes old ones.
     def save(step_next: int) -> None:
         state = {
             "model": model.state_dict(), "muon": muon.state_dict(), "adamw": adamw.state_dict(),
@@ -434,6 +479,8 @@ def main(argv=None) -> None:
 
     stop = {"flag": False}
 
+    # Handles Ctrl+C or a stop signal: the first one asks for a clean stop (checkpoint at the
+    # end of this step); a second Ctrl+C stops at once.
     def on_term(signum, frame):  # spot interruption / Ctrl+C: save at the end of this step
         if stop["flag"] and signum == signal.SIGINT:
             raise KeyboardInterrupt  # second Ctrl+C: stop now (resumes from the last checkpoint)

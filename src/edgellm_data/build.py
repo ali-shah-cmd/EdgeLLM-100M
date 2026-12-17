@@ -1,3 +1,11 @@
+# ----------------------------------------------------------------------------------------------
+# File: src/edgellm_data/build.py
+# What it is for: the core of the data build: for each document it routes to a stage, picks
+# held-out documents, removes duplicates and benchmark text, and writes token ids to the .bin
+# files. It saves progress after every dataset file, so a crash or unplugged drive loses at most
+# one file of work.
+# Used by: tools/build_data.py (the command you run).
+# ----------------------------------------------------------------------------------------------
 """Core of the data build (tools/build_data.py is the command-line driver).
 
 For every config source, documents are streamed one dataset shard (file) at a
@@ -62,10 +70,13 @@ DEDUP_GROUP = {"gutenberg": "books", "pd_books": "books"}
 SOURCE_ORDER = ["gutenberg"]  # sources processed first; the rest follow config order
 
 
+# Which duplicate-check group a source belongs to. gutenberg and pd_books share one (the same
+# books appear in both); every other source has its own.
 def dedup_group(source: str) -> str:
     return DEDUP_GROUP.get(source, source)
 
 
+# All sources that belong to one duplicate-check group.
 def group_sources(group: str) -> list[str]:
     return [s.name for s in C.SOURCES if dedup_group(s.name) == group]
 
@@ -73,34 +84,42 @@ def group_sources(group: str) -> list[str]:
 # ---------------------------------------------------------------- Bloom filter
 
 
+# A Bloom filter: a compact "have I seen this document before?" memory. Very small, very fast,
+# and wrong about 0.1% of the time (then a new document is wrongly skipped).
 class Bloom:
     """Bloom filter over 16-byte content hashes (k=10, ~14.4 bits per item -> ~0.1% FP)."""
 
     K = 10
 
+    # Creates an empty filter of the given size (or wraps saved bits).
     def __init__(self, n_bits: int, data: bytearray | None = None):
         self.n_bits = n_bits
         self.bits = data if data is not None else bytearray((n_bits + 7) // 8)
 
+    # Creates a filter big enough for the expected number of documents.
     @classmethod
     def for_items(cls, n_items: int) -> "Bloom":
         return cls(max(1 << 20, int(n_items * 14.4)))
 
+    # The 10 bit positions that represent one document hash.
     def _idx(self, h: bytes):
         a = int.from_bytes(h[:8], "little")
         b = int.from_bytes(h[8:16], "little") | 1
         n = self.n_bits
         return [(a + i * b) % n for i in range(self.K)]
 
+    # True if the hash was (probably) added before, i.e. a duplicate.
     def __contains__(self, h: bytes) -> bool:
         bits = self.bits
         return all(bits[i >> 3] >> (i & 7) & 1 for i in self._idx(h))
 
+    # Remembers a document hash.
     def add(self, h: bytes) -> None:
         bits = self.bits
         for i in self._idx(h):
             bits[i >> 3] |= 1 << (i & 7)
 
+    # Writes the filter to disk safely (temporary file, then rename).
     def save(self, path: Path) -> None:
         tmp = path.with_suffix(".tmp")
         with open(tmp, "wb") as f:
@@ -110,6 +129,7 @@ class Bloom:
             os.fsync(f.fileno())
         os.replace(tmp, path)
 
+    # Reads a saved filter from disk.
     @classmethod
     def load(cls, path: Path) -> "Bloom":
         with open(path, "rb") as f:
@@ -117,6 +137,8 @@ class Bloom:
             return cls(n_bits, bytearray(f.read()))
 
 
+# Generous estimate of how many documents a duplicate-check group will write, to size its Bloom
+# filter.
 def bloom_items_estimate(group: str) -> int:
     """Expected documents written for a dedup group (generous: 300 tokens per doc)."""
     toks = sum(C.run_total(s) for s in C.SOURCES if dedup_group(s.name) == group)
@@ -127,6 +149,7 @@ def bloom_items_estimate(group: str) -> int:
 HELD_OUT_TOKENS = C.HELD_OUT_TOKENS_PER_SOURCE
 
 
+# How many held-out tokens to collect for a source: 20M, or 2% of a small source.
 def heldout_target(source: str) -> int:
     """20M tokens, or 2% of the source's run total for small sources."""
     src = next(s for s in C.SOURCES if s.name == source)
@@ -136,6 +159,8 @@ def heldout_target(source: str) -> int:
 # ---------------------------------------------------------------- state
 
 
+# Progress of one source's build: tokens and documents written per stage, held-out tokens, drop
+# counts, which dataset files are done, and the saved file sizes.
 @dataclass
 class SourceState:
     source: str
@@ -147,9 +172,11 @@ class SourceState:
     committed: dict = field(default_factory=dict)  # relative file path -> bytes
     finished: bool = False
 
+    # Turns the progress into a dict for saving as JSON.
     def to_json(self) -> dict:
         return self.__dict__
 
+    # Rebuilds the progress from saved JSON.
     @classmethod
     def from_json(cls, d: dict) -> "SourceState":
         st = cls(d["source"])
@@ -157,14 +184,17 @@ class SourceState:
         return st
 
 
+# How many tokens a source must write per stage (the plan plus a 0.3% margin).
 def need(source: str) -> dict[str, int]:
     src = next(s for s in C.SOURCES if s.name == source)
     return {st: int(C.source_tokens(src, st) * (1 + MARGIN)) for st in C.STAGE_ORDER}
 
 
+# The output side of one source: its open .bin files, its progress file and its Bloom filter.
 class Store:
     """Output files, state and Bloom filter of one source."""
 
+    # Sets up the file paths for a source and loads its saved progress.
     def __init__(self, root: Path, source: str):
         self.root = Path(root) / "build"
         self.source = source
@@ -179,6 +209,9 @@ class Store:
         self.reload()
 
     # -- loading / rollback
+    # Loads saved progress and cuts every output file back to its last saved size (drops
+    # half-written work). Stops with an error if a file is SHORTER than saved, because that
+    # means the drive lost data.
     def reload(self) -> None:
         self.close()
         if self.state_path.exists():
@@ -207,12 +240,15 @@ class Store:
                     f.truncate(size)
             self._fh[key] = open(p, "ab")
 
+    # Closes the open output files.
     def close(self) -> None:
         for f in self._fh.values():
             f.close()
         self._fh = {}
 
     # -- writing
+    # Appends one document's token ids plus the end-of-document token (0) to a file. Returns the
+    # number of tokens written.
     def write(self, key: str, ids) -> int:
         arr = np.empty(len(ids) + 1, dtype=np.uint16)
         arr[:-1] = ids
@@ -220,6 +256,8 @@ class Store:
         self._fh[key].write(arr.tobytes())
         return len(arr)
 
+    # Saves progress safely: flushes the files to disk, records their sizes, saves the Bloom
+    # filter and the progress file. Called after every dataset file.
     def commit(self) -> None:
         for key, f in self._fh.items():
             f.flush()
@@ -234,6 +272,8 @@ class Store:
 # ---------------------------------------------------------------- routing
 
 
+# How many tokens one dataset (reader) of a source should still write per stage, when several
+# datasets share a source.
 def reader_targets(state: SourceState, reader: str, readers_left: list[str]) -> dict[str, int]:
     """Tokens this reader should still write per stage (readers_left includes `reader`)."""
     nd = need(state.source)
@@ -242,6 +282,8 @@ def reader_targets(state: SourceState, reader: str, readers_left: list[str]) -> 
     return {st: max(0, int((nd[st] - state.written[st]) * share)) for st in C.STAGE_ORDER}
 
 
+# Picks the first allowed stage (s3, then s2, then s1) that still needs tokens; None if all are
+# full.
 def pick_stage(stages, written_now: dict, target: dict) -> str | None:
     for st in stages:  # already in fill order
         if written_now[st] < target[st]:
@@ -249,6 +291,8 @@ def pick_stage(stages, written_now: dict, target: dict) -> str | None:
     return None
 
 
+# Counters for one processed dataset file: rows read, kept, tokens per stage, held-out tokens,
+# characters read and work time.
 @dataclass
 class ShardResult:
     rows: int = 0
@@ -262,6 +306,8 @@ class ShardResult:
 _logged: dict = {}
 
 
+# Writes a short readable example of removed benchmark text to state/contaminated_<source>.txt
+# (first 40 per source), so it can be checked by eye.
 def log_contamination(store: "Store", tokenizer, ids, positions) -> None:
     n = _logged.get(store.source, 0)
     if n >= DECON_LOG_MAX or not hasattr(tokenizer, "decode"):
@@ -280,6 +326,8 @@ def log_contamination(store: "Store", tokenizer, ids, positions) -> None:
 # and the benchmark matches. The main process only downloads, routes, dedups
 # (Bloom filter), cuts and writes, in the original order, so the output is the
 # same with or without a pool.
+# The result of the per-document work done in a worker: drop reason, hash, token ids, allowed
+# stages and benchmark match positions.
 @dataclass
 class Prepared:
     reason: str  # "" = kept
@@ -289,6 +337,8 @@ class Prepared:
     matches: np.ndarray | None = None  # benchmark window starts (token index), or None
 
 
+# Does all the per-document work for a batch of rows (filter, clean, tokenize, hash, find
+# benchmark matches). Can run in a worker process.
 def prepare_docs(src: C.Source, rows: list[dict], tokenizer, lid, decon, *, text_field: str,
                  min_int_score) -> list[Prepared]:
     out = []
@@ -306,6 +356,8 @@ def prepare_docs(src: C.Source, rows: list[dict], tokenizer, lid, decon, *, text
 _W = {}  # per worker process: tokenizer, lid, decon
 
 
+# Runs once in each worker process: loads the tokenizer, fastText model and benchmark set (from
+# file paths) for that worker.
 def worker_init(lid, tokenizer, decon) -> None:
     """Each of lid / tokenizer / decon is a file path, an object, or None."""
     os.environ["TOKENIZERS_PARALLELISM"] = "false"  # the workers are the parallelism
@@ -322,6 +374,7 @@ def worker_init(lid, tokenizer, decon) -> None:
     _W.update(tok=tokenizer, lid=lid, decon=decon)
 
 
+# What a worker process runs for one batch: prepare_docs() with the worker's loaded models.
 def worker_prepare(source: str, rows: list[dict], text_field: str, min_int_score) -> list[Prepared]:
     src = next(s for s in C.SOURCES if s.name == source)
     return prepare_docs(src, rows, _W["tok"], _W["lid"], _W["decon"], text_field=text_field,
@@ -331,6 +384,9 @@ def worker_prepare(source: str, rows: list[dict], text_field: str, min_int_score
 CHUNK_CHARS = 4_000_000  # a chunk sent to a worker: at most this much text ...
 
 
+# Processes one dataset file: reads its rows in batches, sends them to workers (or does them
+# here), then routes, deduplicates, decontaminates and writes each kept document in the original
+# order. Stops early when this reader's targets are full.
 def process_shard(store: Store, src: C.Source, docs_iter, tokenizer, *, text_field: str,
                   lid, decon, target: dict, reader_written: dict, batch_size: int = 256,
                   min_int_score: int | None = None, pool=None, inflight: int = 16) -> ShardResult:
@@ -342,6 +398,8 @@ def process_shard(store: Store, src: C.Source, docs_iter, tokenizer, *, text_fie
     reasons = st_.reasons
     held_target = heldout_target(src.name)
 
+    # Takes the prepared documents of one batch and, in order, sends each one to held-out or a
+    # stage, skips duplicates, removes benchmark text and writes it.
     def handle(results: list[Prepared]):
         for d in results:
             res.rows += 1
@@ -383,6 +441,7 @@ def process_shard(store: Store, src: C.Source, docs_iter, tokenizer, *, text_fie
             reader_written[stage] += n
             res.tokens[stage] += n
 
+    # True when this reader has written all it needs in every stage.
     def full():
         return all(reader_written[s] >= target[s] for s in C.STAGE_ORDER)
 
@@ -390,11 +449,14 @@ def process_shard(store: Store, src: C.Source, docs_iter, tokenizer, *, text_fie
 
     pending: deque = deque()
 
+    # Waits for the oldest batch sent to a worker and handles its result.
     def drain_one():
         t0 = time.perf_counter()  # time waiting for workers + routing + writing
         handle(pending.popleft().result())
         res.work_s += time.perf_counter() - t0
 
+    # Sends a batch to a worker (or processes it right here when there is no worker pool),
+    # keeping a limited number of batches in flight.
     def submit(batch):
         if pool is None:
             t0 = time.perf_counter()

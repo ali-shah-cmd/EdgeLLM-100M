@@ -1,3 +1,10 @@
+# ----------------------------------------------------------------------------------------------
+# File: tools/profile_build.py
+# What it is for: finds out where the build spends its CPU time. Runs the exact per-document
+# build steps on a few hundred rows under the Python profiler and prints the slowest functions
+# and the speed in MB/s.
+# How to run: python tools\profile_build.py dclm --docs 2000
+# ----------------------------------------------------------------------------------------------
 """Where does the build spend its CPU time? Profiles the per-document work.
 
 Downloads a few hundred rows of one reader first (not timed), then runs the
@@ -31,6 +38,8 @@ from edgellm_data import readers as R  # noqa: E402
 os.environ.setdefault("HF_HOME", str(Path(C.DATA_ROOT) / "hf_cache"))
 
 
+# Downloads some rows of one dataset (not timed), then profiles the build work on them and
+# prints the results.
 def main() -> None:
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
     ap = argparse.ArgumentParser()
@@ -60,6 +69,8 @@ def main() -> None:
     chars = sum(len(d.get(rd.text_field) or "") for d in docs)
     print(f"got {len(docs)} documents, {chars / 1e6:.1f} MB of text")
 
+    # The work that is timed: filtering, tokenizing, hashing and benchmark matching of the
+    # downloaded rows, in batches like the build.
     def work():
         for i in range(0, len(docs), 256):
             for r, ids in F.process_batch(src, docs[i:i + 256], tok, text_field=rd.text_field, lid=lid):

@@ -1,3 +1,9 @@
+# ----------------------------------------------------------------------------------------------
+# File: tools/test_loader.py
+# Test of the training data loader (loader.py) with small fake token files: exact mix, no window
+# used twice, same batch every time, held-out rows.
+# How to run: python tools\test_loader.py  (prints OK)
+# ----------------------------------------------------------------------------------------------
 """Checks for edgellm_data.loader with small fake token files. Run from the repo root:
 
     python tools\\test_loader.py
@@ -16,6 +22,8 @@ from edgellm_data import config as C  # noqa: E402
 from edgellm_data import loader as L  # noqa: E402
 
 
+# Test helper: prints "ok <name>" if the condition holds, otherwise stops the test with FAIL and
+# the details.
 def check(name, ok, detail=""):
     if not ok:
         raise SystemExit(f"FAIL {name} {detail}")

@@ -1,3 +1,11 @@
+# ----------------------------------------------------------------------------------------------
+# File: tools/train_tokenizer.py
+# What it is for: trains the tokenizer (32,768-token byte-level BPE) in three steps: "sample"
+# collects cleaned text mixed like the training run, "train" learns the tokenizer, "eval" checks
+# it. Each step can be resumed.
+# How to run: python tools\train_tokenizer.py sample|train|eval (see the docstring below).
+# Already done; only needed to retrain.
+# ----------------------------------------------------------------------------------------------
 """Train the EdgeLLM tokenizer: byte-level BPE, 32,768 tokens.
 
 Three steps, each resumable and each writing under config.DATA_ROOT (F:\\edgellm):
@@ -58,10 +66,12 @@ SPLIT_PATTERN = (
 DONE = {"__done__": True}
 
 
+# Folder for the text samples: <root>\tok_sample.
 def sample_dir(a) -> Path:
     return Path(a.root) / "tok_sample"
 
 
+# Folder for the trained tokenizer: <root>\tokenizer.
 def tok_dir(a) -> Path:
     return Path(a.root) / "tokenizer"
 
@@ -69,6 +79,7 @@ def tok_dir(a) -> Path:
 # ---------------------------------------------------------------- sample
 
 
+# True if a sample file was finished (its last line is the "__done__" marker).
 def is_done(path: Path) -> bool:
     if not path.exists():
         return False
@@ -79,6 +90,8 @@ def is_done(path: Path) -> bool:
         return b'"__done__"' in f.read()
 
 
+# For a long document, keeps one window of at most `cap` characters from the middle, cut at line
+# breaks, so a few long books cannot dominate the sample.
 def window(text: str, cap: int) -> str:
     if len(text) <= cap:
         return text
@@ -91,6 +104,7 @@ def window(text: str, cap: int) -> str:
     return text[start:end]
 
 
+# Reads options like "math=1.5" into {"math": 1.5}.
 def parse_boost(items: list[str]) -> dict[str, float]:
     out = {}
     for it in items:
@@ -99,6 +113,8 @@ def parse_boost(items: list[str]) -> dict[str, float]:
     return out
 
 
+# How many characters to sample from each source: follows the run's mix, with the boosts (math
+# x1.5, code x2) so the tokenizer learns them well.
 def targets(a) -> dict[str, float]:
     """Characters to sample per config source."""
     boost = parse_boost(a.boost)
@@ -107,6 +123,9 @@ def targets(a) -> dict[str, float]:
     return {k: a.chars * v / tot for k, v in w.items()}
 
 
+# Streams one dataset, runs each document through the same filters as the build, and writes kept
+# text to <name>.train.jsonl (and a small part to <name>.eval.jsonl) until its character target
+# is reached. Ends each file with a done marker.
 def sample_reader(name: str, target_chars: float, a, counter, lid) -> None:
     rd = R.READERS[name]
     src = SC.CONFIG_SRC[rd.feeds]
@@ -160,6 +179,7 @@ def sample_reader(name: str, target_chars: float, a, counter, lid) -> None:
     print(f"  {name}: {got / 1e6:,.1f}M chars from {kept:,} docs, config {cfg!r}{short}")
 
 
+# Step 1: samples text from every dataset (skips the ones already done).
 def cmd_sample(a) -> None:
     sample_dir(a).mkdir(parents=True, exist_ok=True)
     counter = F.TokenCounter(proxy_only=True)  # lengths only decide the min_len cut here
@@ -178,6 +198,7 @@ def cmd_sample(a) -> None:
 # ---------------------------------------------------------------- train
 
 
+# Reads the text of every line of the given .jsonl files.
 def iter_jsonl(paths):
     for p in paths:
         with open(p, encoding="utf-8") as f:
@@ -187,6 +208,8 @@ def iter_jsonl(paths):
                     yield d
 
 
+# Step 2: trains the byte-level BPE tokenizer on the samples (digits split one per token, the 16
+# special tokens at ids 0-15) and saves tokenizer.json and meta.json.
 def cmd_train(a) -> None:
     from tokenizers import Regex, Tokenizer, decoders, models, pre_tokenizers, trainers
 
@@ -225,6 +248,8 @@ def cmd_train(a) -> None:
 # ---------------------------------------------------------------- eval
 
 
+# Step 3: checks the tokenizer: vocabulary size, special-token ids, exact round-trip of text,
+# characters per token per source, and a comparison with GPT-2.
 def cmd_eval(a) -> None:
     from tokenizers import Tokenizer
 
@@ -274,6 +299,7 @@ def cmd_eval(a) -> None:
 # ---------------------------------------------------------------- main
 
 
+# Reads the options and runs the chosen step (sample, train or eval).
 def main() -> None:
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
     ap = argparse.ArgumentParser()

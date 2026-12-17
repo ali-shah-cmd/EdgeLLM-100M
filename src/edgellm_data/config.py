@@ -1,3 +1,11 @@
+# ----------------------------------------------------------------------------------------------
+# File: src/edgellm_data/config.py
+# What it is for: the ONE place where every number of the project lives: the 3 training stages,
+# how much of each dataset goes into each stage, length and language rules, the special tokens,
+# the model size and the optimizer settings.
+# Used by: almost every other file (they import these numbers instead of copying them).
+# Check after any change: python src\edgellm_data\config.py must print "CHECK: OK".
+# ----------------------------------------------------------------------------------------------
 """Single source of truth for the EdgeLLM data plan.
 
 Everything the pipeline needs to know about stages, mixture shares, length
@@ -79,6 +87,9 @@ STEPS_PER_SHARD = SHARD_TOKENS // BATCH_TOKENS  # 1,024
 # ---------------------------------------------------------------- stages
 
 
+# Describes one training stage (s1, s2 or s3): its name, row length in tokens, size in shards,
+# the longest document it accepts from web sources, and the most tokens it may take from a
+# single document.
 @dataclass(frozen=True)
 class Stage:
     name: str
@@ -87,10 +98,12 @@ class Stage:
     max_doc_len: int | None  # stage cap for sources that are NOT s1_cap_exempt
     max_take_per_doc: int | None  # at most this many tokens used from one document
 
+    # Total number of tokens in this stage (shards x tokens per shard).
     @property
     def tokens(self) -> int:
         return self.shards * SHARD_TOKENS
 
+    # How many training rows of this stage's length fit in one shard.
     @property
     def rows_per_shard(self) -> int:
         return SHARD_TOKENS // self.seq_len
@@ -127,6 +140,8 @@ SPECIAL_TOKENS = ("<|endoftext|>", "<|pad|>", "<|im_start|>", "<|im_end|>", "<th
                   "<|tool_call|>", "<|tool_result|>") + tuple(f"<|reserved_{i}|>" for i in range(8))
 
 
+# Rough token count from a character count (characters / 4.2). Only used while the real
+# tokenizer did not exist yet; now the real tokenizer counts tokens.
 def est_tokens(n_chars: int) -> int:
     """Token estimate from character count (proxy until the tokenizer is final)."""
     return int(n_chars / CHARS_PER_TOKEN)
@@ -135,6 +150,8 @@ def est_tokens(n_chars: int) -> int:
 # ---------------------------------------------------------------- language rules
 
 
+# Describes how to check that a document is English for one source: by a dataset column, by
+# per-page labels (FinePDFs), by our fastText model, or not at all.
 @dataclass(frozen=True)
 class LangRule:
     kind: str  # "column" | "pages" | "fasttext" | "none"
@@ -172,6 +189,9 @@ SHORT_MIN = (200, 200, 200)
 LONG_MIN = (300, 2048, 4096)
 CODE_MIN_INT_SCORE = 3  # Python-Edu is int_score >= 4; fall back to 3 if supply is short, supply check: 4 left code 1.4B short in s1; 3 fills with 6B to spare
 
+# Describes one of the 11 data sources: its share (percent) in each stage, minimum document
+# lengths, whether it must supply long documents, whether it may skip the stage-1 length cap,
+# and its language rule.
 @dataclass(frozen=True)
 class Source:
     name: str
@@ -279,6 +299,8 @@ CROSS_DOC_MASK = False  # rows pack several documents; attention may cross <|end
 MODEL_PARAMS = 99_344_088
 
 
+# Works out the model's parameter count from the sizes in this file, by arithmetic only. check()
+# compares it with MODEL_PARAMS, so a size change that breaks the count is caught.
 def model_param_count() -> int:
     """Parameters of the architecture above (must equal what the model builds)."""
     d, L = D_MODEL, N_LAYERS
@@ -297,31 +319,39 @@ def model_param_count() -> int:
 
 
 # ---------------------------------------------------------------- derived
+# Turns a stage name into its position: s1 -> 0, s2 -> 1, s3 -> 2.
 def stage_index(stage: str) -> int:
     return STAGE_ORDER.index(stage)
 
 
+# How many tokens a source must supply in one stage (stage size x the source's share).
 def source_tokens(src: Source, stage: str) -> float:
     return STAGES[stage].tokens * src.share[stage_index(stage)] / 100.0
 
 
+# How many tokens a source must supply over the whole run (all 3 stages added up).
 def run_total(src: Source) -> float:
     return sum(source_tokens(src, s) for s in STAGE_ORDER)
 
 
+# Tokens in the whole planned run (all stages).
 def total_tokens() -> int:
     return sum(st.tokens for st in STAGES.values())
 
 
+# How many tokens of a stage must come from long documents (sources marked long_required). Used
+# by the supply check.
 def long_doc_need(stage: str) -> float:
     """Tokens that must come from documents at or above the stage's min length."""
     return sum(source_tokens(s, stage) for s in SOURCES if s.long_required)
 
 
+# Number of optimizer steps in the full planned run (total tokens / tokens per step).
 def total_steps() -> int:
     return total_tokens() // BATCH_TOKENS
 
 
+# How many shards the learning-rate decay at the end of training covers.
 def decay_shards() -> float:
     return LR_DECAY_TOKENS / SHARD_TOKENS
 
@@ -354,6 +384,8 @@ def decay_shards() -> float:
 FILL_ORDER = ("s3", "s2", "s1")
 
 
+# Says which stages a document of a given length may go to, in fill order (s3 first). Used by
+# the build and the supply check to route documents.
 def eligible_stages(src: Source, doc_tokens: int) -> list[str]:
     """Stages a document may go to, in fill order (s3 first).
 
@@ -372,12 +404,16 @@ def eligible_stages(src: Source, doc_tokens: int) -> list[str]:
     return out
 
 
+# How many tokens a stage may take from one document (s2/s3 take at most 65,536; s1 takes all of
+# it).
 def usable_tokens(stage: str, doc_tokens: int) -> int:
     """Tokens a stage can take from one document of doc_tokens tokens."""
     cap = STAGES[stage].max_take_per_doc
     return doc_tokens if cap is None else min(doc_tokens, cap)
 
 
+# Self-test of the routing rule: tries example document lengths and checks that each lands in
+# the expected stages. Called by check().
 def _check_pool_rule() -> list[str]:
     """Example lengths that pin the pool rule down (used by check())."""
     by_name = {s.name: s for s in SOURCES}
@@ -405,6 +441,9 @@ def _check_pool_rule() -> list[str]:
     return problems
 
 
+# Checks that all numbers in this file fit together (shares sum to 100, whole steps per shard,
+# total around 100B tokens, parameter count, attention settings, routing rule). Returns a list
+# of problems; an empty list means everything is consistent.
 def check() -> list[str]:
     """Return a list of problems (empty list = consistent)."""
     problems: list[str] = []
@@ -449,6 +488,8 @@ def check() -> list[str]:
     return problems
 
 
+# Prints the whole plan in a readable form and the result of check(). Runs when you start this
+# file directly.
 def _print() -> None:
     print(f"shard = {SHARD_TOKENS:,} tokens, {STEPS_PER_SHARD} steps, "
           f"tokenizer final: {TOKENIZER_FINAL} (proxy {CHARS_PER_TOKEN} chars/token)\n")

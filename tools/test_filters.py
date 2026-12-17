@@ -1,3 +1,9 @@
+# ----------------------------------------------------------------------------------------------
+# File: tools/test_filters.py
+# Test of the keep/drop rules (filters.py and cleaners.py): language rules, quality scores,
+# cleaners, length rules, fastText slices. No network, tokenizer or fastText needed.
+# How to run: python tools\test_filters.py  (prints OK)
+# ----------------------------------------------------------------------------------------------
 """Checks for edgellm_data.filters. Run from the repo root:
 
     python tools\\test_filters.py
@@ -17,31 +23,39 @@ SRC = {s.name: s for s in C.SOURCES}
 COUNTER = F.TokenCounter(proxy_only=True)
 
 
+# Test helper: prints "ok <name>" if `got` equals `want`, otherwise stops the test with FAIL and
+# shows both.
 def check(name, got, want):
     if got != want:
         raise SystemExit(f"FAIL {name}\n  got : {got!r}\n  want: {want!r}")
     print(f"ok   {name}")
 
 
+# Fake language model that always gives the same English score.
 class FakeLID:
+    # Stores the score to return.
     def __init__(self, score):
         self.score = score
 
+    # Returns the stored score.
     def english_score(self, text):
         return self.score
 
 
+# Makes English-like text of about n tokens ("word word word ...").
 def words(n_tokens):
     """English-like text of about n_tokens tokens under the 4.2 chars/token proxy."""
     return "word " * int(n_tokens * 4.2 / 5 + 1)
 
 
+# Makes a fake DCLM/web row that passes the language rule; options override columns.
 def web_row(**kw):
     row = {"text": words(400), "language": "en", "language_score": 0.97}
     row.update(kw)
     return row
 
 
+# Runs filters.process() on a row for a given source.
 def run(src, row, **kw):
     return F.process(SRC[src], row, COUNTER, **kw)
 
@@ -67,6 +81,7 @@ check("fineweb int_score 3", run("fineweb_edu", web_row(int_score=3)).keep, True
 check("fineweb no int_score", run("fineweb_edu", web_row()).reason, "quality_missing")
 
 # ---- pages rule (finepdfs_edu)
+# Makes a fake FinePDFs row with the given per-page language labels.
 def pdf_row(pages, **kw):
     row = {"text": words(500), "full_doc_lid": "eng_Latn", "full_doc_lid_score": 0.95,
            "per_page_languages": pages}
@@ -110,10 +125,13 @@ r = run("cosmopedia", {"text": " " + words(300) + "<|endoftext|>"})
 check("cosmopedia clean", (r.keep, r.text.startswith("word"), "<|" in r.text), (True, True, False))
 
 # ---- fastText wrapper: slices and label handling with a fake model
+# Fake fastText model that always predicts the same label and probability.
 class FakeModel:
+    # Stores the label and probability to return.
     def __init__(self, label, prob):
         self.label, self.prob = label, prob
 
+    # Returns the stored prediction (and checks the snippet is one line, as fastText requires).
     def predict(self, snippet, k=1):
         assert "\n" not in snippet
         return [self.label], [self.prob]
@@ -122,8 +140,11 @@ class FakeModel:
 check("LanguageID en", F.LanguageID(FakeModel("__label__en", 0.9)).english_score("a\nb " * 2000), 0.9)
 check("LanguageID other", F.LanguageID(FakeModel("__label__fr", 0.99)).english_score("bonjour"), 0.0)
 # ---- majority fastText rule: math/LaTeX is removed before scoring
+# Fake fastText model: English unless the slice still contains a backslash (to test that LaTeX
+# is removed before scoring).
 class SliceModel:
     """English unless the slice still contains a backslash (LaTeX not stripped)."""
+    # French if the snippet has a backslash, else English.
     def predict(self, snippet, k=1):
         assert "\n" not in snippet
         return (["__label__fr"], [0.99]) if "\\" in snippet else (["__label__en"], [0.8])

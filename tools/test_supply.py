@@ -1,3 +1,8 @@
+# ----------------------------------------------------------------------------------------------
+# File: tools/test_supply.py
+# Test of the supply-check arithmetic (supply.py): pools and backward filling of the stages.
+# How to run: python tools\test_supply.py  (prints OK)
+# ----------------------------------------------------------------------------------------------
 """Checks for edgellm_data.supply (backward fill). Run from the repo root:
 
     python tools\\test_supply.py
@@ -16,16 +21,20 @@ SRC = {s.name: s for s in C.SOURCES}
 B = C.B
 
 
+# Test helper: prints "ok <name>" if the condition holds, otherwise stops the test with FAIL and
+# the details.
 def check(name, ok, detail=""):
     if not ok:
         raise SystemExit(f"FAIL {name} {detail}")
     print(f"ok   {name}")
 
 
+# True if two numbers are equal up to tiny rounding differences.
 def near(a, b, rel=1e-9):
     return abs(a - b) <= rel * max(1.0, abs(a), abs(b))
 
 
+# Makes a test Pool with the given stages and usable tokens.
 def pool(stages, s1=0.0, s2=0.0, s3=0.0, docs=100.0):
     return S.Pool("r", tuple(stages), docs, {"s1": s1, "s2": s2, "s3": s3})
 

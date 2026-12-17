@@ -1,3 +1,9 @@
+# ----------------------------------------------------------------------------------------------
+# File: colab/manifest.py
+# What it is for: makes and checks manifest.json, the list of every data file with its size and
+# SHA-256 checksum. Made once on the laptop; Colab uses it to check every copied file.
+# How to run: python colab\manifest.py make --root F:\edgellm  (or verify ...)
+# ----------------------------------------------------------------------------------------------
 """sha256 manifest of the training data, made on the laptop and checked in Colab.
 
   make (laptop, after the build has finished):
@@ -28,6 +34,7 @@ CHUNK = 16 << 20
 INCLUDE = ("build/train/", "build/heldout/", "tokenizer/")
 
 
+# Computes the SHA-256 checksum of a file.
 def sha256_file(path: str) -> str:
     h = hashlib.sha256()
     with open(path, "rb") as f:
@@ -39,6 +46,8 @@ def sha256_file(path: str) -> str:
     return h.hexdigest()
 
 
+# Finds the data files to list: the .bin files under build/train and build/heldout, and the
+# tokenizer files.
 def list_files(root: Path) -> dict[str, Path]:
     out = {}
     for sub in ("build/train", "build/heldout", "tokenizer"):
@@ -57,6 +66,9 @@ def list_files(root: Path) -> dict[str, Path]:
     return dict(sorted(out.items()))
 
 
+# Makes or updates the manifest. Files whose size and date did not change keep their old
+# checksum (fast re-runs); files changed in the last few minutes are skipped (a build may still
+# be writing them). Saves progress as it goes.
 def make(root: Path, out: Path, workers: int, min_age_min: float, meta: dict | None = None,
          quiet: bool = False) -> dict:
     old = {}
@@ -105,6 +117,7 @@ def make(root: Path, out: Path, workers: int, min_age_min: float, meta: dict | N
     return {"files": entries}
 
 
+# Writes the manifest file safely (temporary name, then rename).
 def _write(out: Path, root: Path, entries: dict, meta: dict | None, partial: bool = False) -> None:
     done = {k: v for k, v in entries.items() if v.get("sha256")}
     obj = {"version": 1, "created": time.strftime("%Y-%m-%d %H:%M:%S"), "root": str(root),
@@ -114,6 +127,7 @@ def _write(out: Path, root: Path, entries: dict, meta: dict | None, partial: boo
     os.replace(tmp, out)
 
 
+# Checks files against the manifest (size and checksum). Returns the number of bad files.
 def verify(root: Path, manifest: Path, stage: str | None, workers: int) -> int:
     files = json.loads(manifest.read_text(encoding="utf-8"))["files"]
     sel = {r: e for r, e in files.items()
@@ -139,6 +153,7 @@ def verify(root: Path, manifest: Path, stage: str | None, workers: int) -> int:
     return 1 if bad else 0
 
 
+# Reads the options and runs make or verify.
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description="sha256 manifest of the EdgeLLM data")
     sub = ap.add_subparsers(dest="cmd", required=True)

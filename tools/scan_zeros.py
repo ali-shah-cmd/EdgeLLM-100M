@@ -1,3 +1,11 @@
+# ----------------------------------------------------------------------------------------------
+# File: tools/scan_zeros.py
+# What it is for: damage check of the token files. A healthy file never has two 0 tokens in a
+# row and no id above the vocabulary size; runs of zeros mean the drive lost data. Read-only, so
+# safe while a build runs. Remembers how far it has checked, so repeat runs are fast.
+# How to run: python tools\scan_zeros.py --tail-gb 2 --unfinished  (after an SSD disconnect), or
+# --full to check everything.
+# ----------------------------------------------------------------------------------------------
 """Scan the built token files for damage. Read-only: safe while the build runs.
 
 In a healthy file every document ends with exactly one <|endoftext|> (id 0)
@@ -45,6 +53,8 @@ _lock = threading.Lock()
 _bytes_done = [0]
 
 
+# Reads part of a token file in chunks and finds every run of 2 or more zeros and every id that
+# is too big. Returns (zero runs, count of bad ids, whether the last token was 0).
 def scan_file(path: Path, n_tokens: int, start: int = 0, prev_zero: bool = False
               ) -> tuple[list[tuple[int, int]], int, bool]:
     """Scan tokens [start, n_tokens). Returns (runs of 2+ zeros as (start, length),
@@ -93,6 +103,9 @@ def scan_file(path: Path, n_tokens: int, start: int = 0, prev_zero: bool = False
     return runs, bad_ids, last_zero
 
 
+# Decides which files and which parts to scan (from the saved build state and the scan
+# progress), scans them in parallel with a progress line, prints any damage and saves how far
+# each clean file was checked.
 def main() -> None:
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
     ap = argparse.ArgumentParser()
@@ -147,6 +160,7 @@ def main() -> None:
             else "everything" if a.full else "new data only; --full to re-check everything")
     print(f"{len(jobs)} files, {total / 1e9:.2f} GB to read ({mode})")
 
+    # Scans one file part (one job) and returns its results.
     def work(job):
         rel, p, saved, have, start, prev_zero, partial = job
         n = min(saved, have) // 2
@@ -156,6 +170,7 @@ def main() -> None:
     t0 = time.time()
     done_flag = [False]
 
+    # Prints the overall scan speed and progress every few seconds.
     def ticker():
         while not done_flag[0]:
             time.sleep(2)
@@ -173,6 +188,7 @@ def main() -> None:
     next_job = iter(range(len(jobs)))
     job_lock = threading.Lock()
 
+    # A worker thread: takes the next job from the list and scans it, until none are left.
     def runner():
         while True:
             with job_lock:

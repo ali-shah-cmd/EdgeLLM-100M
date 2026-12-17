@@ -1,3 +1,11 @@
+# ----------------------------------------------------------------------------------------------
+# File: tools/rclone_smoke_test.py
+# OLD EXPERIMENT, not used any more.
+# What it was for: measured rclone upload/download speed to a cloud remote (OneDrive) with a
+# random test file, and estimated the time for the full dataset.
+# Known bug (left as is): run() passes capture_outputs= (should be capture_output=), so it fails
+# when it runs.
+# ----------------------------------------------------------------------------------------------
 from __future__ import annotations
 
 import argparse
@@ -12,6 +20,7 @@ from pathlib import Path
 CHUNK = 1024*1024
 FULL_DATASET_GB = 200
 
+# Computes the SHA-256 checksum of a file (to check the copy is identical).
 def sha256(path: Path) -> str:
     h = hashlib.sha256()
     with open(path, "rb") as f:
@@ -20,12 +29,15 @@ def sha256(path: Path) -> str:
         return h.hexdigest()
 
 
+# Writes a file of random bytes of the given size in MB.
 def make_random_file(path: Path, size_mb: int) -> None:
     with open(path, "wb") as f:
         for _ in range(size_mb):
             f.write(os.urandom(CHUNK))
 
 
+# Runs a command and returns how many seconds it took (has the capture_outputs bug noted at the
+# top).
 def run(cmd: list[str]) -> float:
     print("  $", " ".join(cmd))
     t0 = time.time()
@@ -38,6 +50,8 @@ def run(cmd: list[str]) -> float:
     return dt
 
 
+# Uploads a random file with rclone, downloads it again, checks it is identical, deletes it from
+# the remote, and prints the speeds and the estimated full upload time.
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--remote", required=True, help="e.g. onedrive:EdgeLLM")
